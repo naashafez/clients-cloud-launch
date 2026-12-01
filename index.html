@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f766e">
+<title>مواقعي</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+:root { color-scheme: light dark; --bg: #f3f6f6; --card: #fff; --text: #1f2937; --muted: #5b6b69; --line: #d6dedd; --soft: #e6f2f0; --softtext: #0f766e; --dangerbg: #fdecec; --dangertext: #b91c1c; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f1716; --card: #19231f; --text: #e8efed; --muted: #9db0ac; --line: #31423e; --soft: #1f3833; --softtext: #6ee7d2; --dangerbg: #3f1d1d; --dangertext: #fca5a5; }
+}
+* { box-sizing: border-box; font-family: Cairo, system-ui, Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { overscroll-behavior-y: contain; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+header { background: linear-gradient(135deg, #0f766e, #115e59); color: #fff; padding: 16px; border-radius: 0 0 22px 22px; background-size: cover; background-position: center; min-height: 130px; display: flex; align-items: flex-end; }
+header .top { width: 100%; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.top { display: flex; align-items: center; justify-content: space-between; max-width: 680px; margin: auto; }
+h1 { margin: 0; font-size: 21px; }
+h1 small { display: block; font-size: 13px; font-weight: normal; opacity: .85; }
+.icon { background: rgba(255,255,255,.18); color: #fff; width: auto; padding: 9px 13px; margin: 0; font-size: 14px; }
+main { max-width: 680px; margin: auto; padding: 12px 12px 100px; }
+input, select, button { width: 100%; font-size: 16px; border-radius: 12px; padding: 12px; margin: 5px 0; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+input:focus, select:focus { outline: 2px solid #0f766e; border-color: transparent; }
+button { border: 0; font-weight: bold; cursor: pointer; }
+.primary { background: #0f766e; color: #fff; }
+.soft { background: var(--soft); color: var(--softtext); }
+.danger { background: var(--dangerbg); color: var(--dangertext); }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0 10px; }
+.chip { width: auto; flex: none; margin: 0; padding: 8px 14px; border-radius: 30px; font-size: 14px; border: 1px solid var(--line); }
+.chip.on { background: #0f766e; color: #fff; border-color: #0f766e; }
+.card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(15,60,55,.08); }
+.card h3 { margin: 0 0 4px; font-size: 17px; }
+.card p { margin: 3px 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.tag { display: inline-block; background: var(--soft); color: var(--softtext); border-radius: 20px; padding: 2px 10px; font-size: 12px; margin-bottom: 4px; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row > * { flex: 1; }
+.row > .fit { flex: none; width: auto; }
+.empty { text-align: center; color: var(--muted); padding: 45px 10px; line-height: 2; }
+#map { height: 290px; border-radius: 14px; overflow: hidden; margin: 8px 0; background: var(--line); display: flex; align-items: center; justify-content: center; text-align: center; }
+#map.maplibregl-map { display: block; }
+label { display: block; font-size: 13px; color: var(--muted); margin-top: 8px; }
+#lock { position: fixed; inset: 0; background: linear-gradient(135deg, #0f766e, #134e4a); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 100; }
+#lock .card { width: 100%; max-width: 360px; text-align: center; padding: 26px 20px; }
+#toast { position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); background: #1f2937; color: #fff; padding: 11px 20px; border-radius: 30px; font-size: 14px; z-index: 50; width: max-content; max-width: 90%; }
+.head { display: flex; gap: 12px; margin-bottom: 8px; cursor: pointer; }
+.thumb { width: 84px; height: 84px; flex: none; border-radius: 12px; background: var(--soft); display: flex; align-items: center; justify-content: center; font-size: 30px; overflow: hidden; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.info { min-width: 0; flex: 1; }
+.wa { background: #1faa53; color: #fff; }
+.choice { display: flex; gap: 8px; }
+.choice label { flex: 1; border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin: 5px 0; }
+.choice input { width: auto; margin: 0; margin-inline-end: 6px; }
+#hero { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; }
+#gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+#gallery button { padding: 0; margin: 0; aspect-ratio: 1; overflow: hidden; position: relative; background: #111; color: #fff; font-size: 30px; }
+#gallery img, #gallery video { width: 100%; height: 100%; object-fit: cover; display: block; }
+#gallery span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+#viewer { position: fixed; inset: 0; background: #000; z-index: 60; display: flex; flex-direction: column; padding: 10px; }
+#stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+#stage img, #stage video { max-width: 100%; max-height: 100%; }
+#allMap { height: 65vh; border-radius: 14px; overflow: hidden; background: var(--line); text-align: center; }
+textarea { width: 100%; font: inherit; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.visit { border-top: 1px solid var(--line); padding-top: 6px; margin-top: 6px; }
+textarea { background: var(--card); color: var(--text); }
+.i { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.2em; flex: none; }
+.tools { display: flex; gap: 6px; align-items: center; }
+.tools select { width: auto; margin: 0; padding: 7px; font-size: 13px; }
+nav { position: fixed; bottom: 0; inset-inline: 0; display: flex; background: var(--card); border-top: 1px solid var(--line); z-index: 20; padding: 2px 4px env(safe-area-inset-bottom); }
+nav button { background: none; color: var(--muted); margin: 0; padding: 8px 2px; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+nav .i { width: 24px; height: 24px; }
+nav button.on { color: var(--softtext); background: var(--soft); }
+.thumb .i { width: 34px; height: 34px; }
+.picker { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.picker button { width: 42px; height: 42px; padding: 0; margin: 0; }
+.picker button.on { outline: 3px solid var(--softtext); }
+.maplibregl-popup-content { color: #111; background: #fff; text-align: center; }
+
+:root{--primary:#0F766E;--deep:#134E4A;--accent:#D97706} header{background:linear-gradient(135deg,var(--primary),var(--deep));min-height:105px} .card{border:1px solid var(--line);box-shadow:0 3px 12px #134e4a0b} .actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.actions button{font-size:11px;padding:7px 2px;min-height:38px;margin:2px 0;width:100%;line-height:1.3;display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap}.actions .i{width:15px;height:15px}.shareBtn{background:var(--soft);color:var(--softtext)}.timeline{border-inline-start:2px solid var(--line);margin:16px 10px;padding-inline-start:20px}.event{position:relative;padding:0 0 22px}.event:before{content:'';position:absolute;inset-inline-start:-27px;top:5px;width:10px;height:10px;border:2px solid var(--primary);background:var(--card);border-radius:50%}.event time{color:var(--muted);font-size:13px}.event p{white-space:pre-wrap}.event h4{margin:6px 0}.event .fit{width:auto;font-size:12px;padding:5px 9px}.visitMedia{display:flex;gap:6px;flex-wrap:wrap}.visitMedia button{width:auto;font-size:12px;padding:7px}.routeStop{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:5px 0}.routeStop span{flex:1;overflow-wrap:anywhere}.routeStop button{width:auto;padding:6px 10px}.routeStop input{width:auto}.routeLeg{padding:10px;border-bottom:1px solid var(--line)}#routeMap{height:300px;border-radius:12px;overflow:hidden} .accent{background:#D97706;color:#fff} nav button{font-size:11px} .thumb{width:65px;height:65px} .card h3{line-height:1.5}
+header{min-height:0;padding:12px 16px;border-radius:0;background:#134E4A;align-items:center}header .top{text-shadow:none}header h1{min-width:0;overflow-wrap:anywhere}#avatar{width:40px;height:40px;flex:none;border-radius:50%;background:#ffffff25;display:grid;place-items:center;overflow:hidden}#avatar img{width:100%;height:100%;object-fit:cover}#logout{white-space:nowrap;font-size:12px;padding:8px}#coverPanel{height:145px;background-size:cover;background-position:center;background-color:#0F766E}.stars{display:flex;gap:3px;direction:ltr;justify-content:center}.stars button{width:auto;flex:1;color:#D97706;background:transparent;font-size:26px;padding:3px}.rating{color:#D97706;font-size:17px;text-align:start}.rating small{color:var(--muted)}#pendingMedia small{overflow-wrap:anywhere;min-width:0}.thumbStack{flex:none;width:112px}.thumbStack .thumb{width:112px;height:112px}.thumbStack .rating{text-align:center;font-size:19px;letter-spacing:1px;line-height:1.6}.followEntry{border:1px solid var(--line);padding:12px;border-radius:12px;margin:8px 0}.followEntry p{white-space:pre-wrap}.overdue{border-inline-start:4px solid #d97706}.mapFilters{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mapFilters input,.mapFilters select{min-width:0;font-size:13px;padding:8px}.voiceTools button{font-size:13px;padding:8px}.voiceTools{display:grid;grid-template-columns:1fr 1fr;gap:6px}#stage audio{width:100%}.calendarGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.calendarGrid button{padding:7px 0;font-size:12px;margin:0}.calendarGrid .due{border-bottom:3px solid #d97706}.calendarGrid .selected{background:#0f766e;color:white}
+.thumbStack{width:140px;max-width:44%}.thumbStack .thumb{width:100%;height:112px}.visitCard{border:1px solid var(--line);border-radius:15px;padding:12px;margin:10px 0;background:var(--card)}.visitCard summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}.visitCard summary::-webkit-details-marker{display:none}.visitCard summary:after{content:'+';margin-inline-start:auto;color:var(--softtext)}.visitCard[open] summary:after{content:'−'}.visitCard time{font-size:12px;color:var(--muted);display:block;text-align:start}.visitNote{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 0}.visitPreviews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.visitPreviews button{padding:0;overflow:hidden;aspect-ratio:4/3;position:relative;margin:0}.visitPreviews img,.visitPreviews video{width:100%;height:100%;object-fit:cover;display:block}.visitPreviews span{position:absolute;bottom:4px;inset-inline-end:4px;background:#0009;color:white;border-radius:8px;padding:3px}.visitAudio{width:100%;margin:7px 0}.visitActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.visitActions button{font-size:12px;padding:8px 3px}.visitEdit{border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0}.visitCount{color:var(--muted);font-size:13px}.visitCard b{overflow-wrap:anywhere}@media(max-width:350px){.thumbStack{max-width:43%}.visitActions button{font-size:11px}}
+
+.countrySearch{font-size:12px;color:var(--muted);margin:3px 0}.countrySearch summary{cursor:pointer}.countrySearch input{font-size:13px;padding:6px}#countryResults{max-height:180px;overflow:auto}#countryResults button{text-align:start;font-size:12px;padding:4px;margin:2px 0}.phoneRow,.mapSearchRow{display:flex;gap:6px;align-items:center}.phoneRow select{width:42%;min-width:100px;font-size:13px;padding:8px}.phoneRow input{min-width:0;flex:1}.cardAddress{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 0;border-top:1px solid var(--line);margin:5px 0!important}.cardVisitCount{font-size:12px!important}.mapSearchRow input{min-width:0;flex:1}.mapSearchRow button{width:auto;white-space:nowrap}.mapFilters{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.mapFilters select,.mapFilters button,.mapSearchRow input,.mapSearchRow button{font-size:12px;padding:6px 8px;margin:2px 0;min-height:36px}.mapQuick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.mapQuick button{padding:6px 2px;font-size:11px;min-height:36px;line-height:1.3;margin:3px 0}#mapStatus{font-size:12px;margin:3px 0}#allMap{height:65vh;min-height:260px}.maplibregl-ctrl button{padding:0;margin:0;border-radius:0;width:29px}.maplibregl-marker{z-index:2}.visitEdit .row button,.visitActions button,.voiceTools button,#visitCamera,#visitGallery,#takePhoto,#takeVideo,[data-pick],#timelineToggle,#visitMore{font-size:12px;padding:6px 4px;min-height:36px;margin:3px 0;line-height:1.4}.visitEdit .row{gap:4px}.visitEdit input,.visitEdit select{font-size:13px;padding:7px;min-width:0}.visitEdit textarea{font-size:14px}.pendingGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:6px 0}.pendingTile{position:relative;min-width:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;padding:3px}.pendingTile img,.pendingTile video{width:100%;height:65px;object-fit:cover;display:block}.pendingTile small{font-size:10px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pendingTile button{position:absolute;top:2px;right:2px;background:#111c;color:white;width:26px;height:26px;padding:0;margin:0;font-size:18px}.viewerTop{display:flex;align-items:center;justify-content:space-between;color:white;gap:8px}.viewerTop button{width:44px;padding:5px;font-size:22px}.viewerExtra button,#viewer>.row button{font-size:12px;padding:6px;min-height:36px;margin:3px 0}#stage{touch-action:none;overflow:hidden}#stage video,#stage audio{touch-action:auto}#stage img{object-fit:contain;user-select:none;-webkit-user-drag:none;transform-origin:center}#viewerStrip{display:flex;gap:5px;overflow-x:auto;flex:none;direction:ltr}#viewerStrip button{flex:none;width:52px;height:45px;padding:0;margin:0;overflow:hidden;font-size:20px}#viewerStrip img{width:100%;height:100%;object-fit:cover}#viewerStrip .selected{outline:2px solid #d97706;outline-offset:-2px}#mapFallback button{text-align:start;font-size:12px;padding:5px 8px}.visitNote{font-size:14px}.thumbStack{width:140px;max-width:44%}.thumbStack .thumb{height:112px}.maplibregl-popup-content button{font-size:12px;padding:5px}.actions button{min-height:36px;font-size:11px}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#134e4a"></head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M8 12h10"/></symbol><symbol id="i-nav" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20l1.5-4A8 8 0 1 1 8 18.5z"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4zM12 16.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 11l6-3v8l-6-3"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><path d="M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM12 2v4M12 18v4M2 12h4M18 12h4"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></symbol><symbol id="i-food" viewBox="0 0 24 24"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 2-4 6-3 10h3"/></symbol><symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2 11h11l2-8H6M9 20h.01M17 20h.01"/></symbol><symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14 6a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9"/></symbol><symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 3 6 11h3l-4 6h14l-4-6h3zM12 17v4"/></symbol><symbol id="i-health" viewBox="0 0 24 24"><path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/></symbol><symbol id="i-fuel" viewBox="0 0 24 24"><path d="M5 21V4h9v17M3 21h13M5 10h9M14 8h3v9a2 2 0 0 0 3 0V8l-3-3"/></symbol><symbol id="i-school" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v6c4 3 8 3 12 0v-6"/></symbol><symbol id="i-work" viewBox="0 0 24 24"><path d="M3 8h18v12H3zM9 8V4h6v4"/></symbol><symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 11 6-4M9 13l6 4"/></symbol></svg>
+
+<div id="lock"><div class="card">
+  <h2 id="lockTitle">تسجيل الدخول</h2>
+  <input id="pass" type="password" placeholder="كلمة المرور">
+  <button id="enter" class="primary">دخول</button><div style="margin-top:12px;border-top:1px solid var(--line);padding-top:8px"><label for="loginClient" style="font-size:12px;display:block">OAuth Client ID</label><input id="loginClient" type="text" name="clients_oauth_identifier" dir="ltr" placeholder="…apps.googleusercontent.com" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="googleLogin" type="button" class="soft">الدخول بحساب Google</button><p id="loginStatus" role="status" aria-live="polite" style="font-size:13px;overflow-wrap:anywhere">Launch Candidate · Loading…</p></div>
+  
+</div></div>
+
+<div id="app" hidden>
+<header><div class="top">
+  <h1><span id="cloudIndicator" style="display:block;font-size:11px;color:inherit">Cloud · Local</span><span id="appName">مواقعي</span><small id="sub"></small></h1>
+  <div class="tools"><div id="avatar">👤</div><button id="logout" class="icon"><svg class="i"><use href="#i-out"/></svg> <span>تسجيل الخروج</span></button></div>
+</div></header><div id="coverPanel"></div>
+
+<main>
+  <section id="home">
+    <input id="search" type="search" placeholder="ابحث بالاسم أو الهاتف أو العنوان">
+    <div id="remind" class="card" hidden><b>لم تأخذ نسخة احتياطية منذ فترة</b><div class="row"><button id="remindNow" class="primary">انسخ الآن</button><button id="remindLater" class="soft">لاحقاً</button></div></div>
+    <div id="chips" class="chips"></div><button id="followHome" class="soft">المتابعات والتذكيرات</button><div id="dueBanner"></div>
+    <button id="near" class="soft">الأقرب إليّ</button>
+    <div id="list"></div>
+  </section>
+
+  <section id="formView" hidden>
+    <div class="card">
+      <div class="row"><h3 id="formTitle"></h3><button class="soft fit back">رجوع</button></div>
+      <input id="name" placeholder="اسم الموقع *"><label>تقييم الموقع</label><div id="formStars" class="stars"></div>
+      <label for="category">التصنيف</label>
+      <div class="row">
+        <select id="category"></select>
+        <button id="quickCat" class="soft fit">+ تصنيف جديد</button>
+      </div>
+      <label for="phone">رقم الهاتف</label><div class="phoneRow" dir="ltr"><select id="countryCode" aria-label="Country code"></select><input id="phone" type="tel" inputmode="tel" placeholder="رقم الهاتف"></div><details class="countrySearch"><summary>بحث رمز الدولة</summary><input id="countrySearch" type="search" placeholder="بحث رمز الدولة"><div id="countryResults"></div></details><small id="phonePreview" dir="ltr"></small>
+      <input id="address" placeholder="العنوان / ملاحظات">
+    </div>
+    <div class="card">
+      <h3>تحديد الموقع *</h3>
+      <p>اضغط على الخريطة أو اسحب العلامة</p>
+      <button id="myLoc" class="soft"><svg class="i"><use href="#i-target"/></svg> استخدم موقعي الحالي</button>
+      <div class="row"><input id="link" dir="ltr" placeholder="Google Maps link"><button id="useLink" class="soft fit">استخراج</button></div>
+      <p>الصق رابط خرائط Google أو الإحداثيات ثم اضغط «استخراج»</p>
+      <div id="map"></div>
+      <input id="coords" dir="ltr" placeholder="24.713600, 46.675300">
+    </div>
+    <div class="card">
+      <h3>صورة البطاقة</h3>
+      <div class="choice">
+        <label><input type="radio" name="thumb" value="map" checked>الخريطة</label>
+        <label><input type="radio" name="thumb" value="photo">صورة أختارها</label>
+      </div>
+      <input id="thumbFile" type="file" accept="image/*" hidden>
+    </div>
+    <button id="save" class="primary">حفظ الموقع</button>
+  </section>
+
+  <section id="detailView" hidden>
+    <div class="card">
+      <div class="row"><h3 id="dName"></h3><button class="soft fit back">رجوع</button></div>
+      <img id="hero" alt="" hidden>
+      <div id="dInfo"></div>
+      <div class="row"><button id="dGo" class="primary"><svg class="i"><use href="#i-nav"/></svg> توجه</button><button id="dShare" class="shareBtn"><svg class="i"><use href="#i-share"/></svg> مشاركة</button></div>
+      <div class="row"><button id="dEdit" class="soft"><svg class="i"><use href="#i-edit"/></svg> تعديل</button><button id="dDel" class="danger"><svg class="i"><use href="#i-trash"/></svg> حذف</button></div>
+    </div>
+    <div class="card">
+      <h3>المتابعات والتذكيرات</h3><div class="row"><input id="fDate" type="date"><input id="fTime" type="time"></div><textarea id="fNote" placeholder="موضوع المتابعة" rows="2"></textarea><button id="fAdd" class="primary">حفظ المتابعة</button><div id="placeFollows"></div></div>
+    <div class="card">
+      <h3>سجل الزيارات</h3>
+      <div class="row"><input id="vDate" type="date"><input id="vTime" type="time"></div><select id="vType"><option value="visit">زيارة ميدانية</option><option value="call">اتصال هاتفي</option><option value="follow">متابعة مجدولة</option></select>
+      <textarea id="vNote" rows="2" placeholder="ملاحظات الزيارة"></textarea><div class="voiceTools"><button id="recordVoice" class="soft">تسجيل صوتي</button><button id="stopVoice" class="danger" disabled>إيقاف التسجيل</button><button id="dictate" class="soft">إملاء صوتي</button><button id="summarizeNote" class="soft">استخراج أهم النقاط</button></div><p id="voiceStatus" aria-live="polite"></p><div id="noteSummary" hidden></div><small>الإملاء يعتمد على خدمة المتصفح؛ استخراج النقاط محلي وليس نموذج ذكاء اصطناعي.</small>
+      <label>مرفقات الزيارة</label><div class="row"><button id="visitCamera" class="soft"><svg class="i"><use href="#i-camera"/></svg> الكاميرا</button><button id="visitGallery" class="soft"><svg class="i"><use href="#i-image"/></svg> المعرض</button></div><div id="cameraChoices" class="row" hidden><button id="takePhoto" class="soft">تصوير</button><button id="takeVideo" class="soft">فيديو</button></div><input id="visitPhoto" type="file" accept="image/*" capture="environment" hidden><input id="visitVideo" type="file" accept="video/*" capture="environment" hidden><input id="visitFiles" type="file" accept="image/*,video/*" multiple hidden><div id="pendingMedia"></div><button id="addVisit" class="primary"><svg class="i"><use href="#i-plus"/></svg> تسجيل زيارة</button>
+      <button id="timelineToggle" class="soft" aria-expanded="false">Timeline</button><div id="visits" hidden></div></div><div class="card"><div class="row"><h3>الزيارات السابقة</h3><span id="visitCount" class="visitCount fit"></span></div><div id="visitCards"></div><button id="visitMore" class="soft" hidden>عرض جميع الزيارات</button>
+    </div>
+<div class="card"><h3>معرض الموقع العام</h3>
+      <div class="row">
+        <button class="soft" data-pick="camPhoto"><svg class="i"><use href="#i-camera"/></svg> تصوير</button>
+        <button class="soft" data-pick="camVideo"><svg class="i"><use href="#i-video"/></svg> فيديو</button>
+        <button class="soft" data-pick="fromGallery"><svg class="i"><use href="#i-image"/></svg> المعرض</button>
+      </div>
+      <input id="camPhoto" type="file" accept="image/*" capture="environment" hidden>
+      <input id="camVideo" type="file" accept="video/*" capture="environment" hidden>
+      <input id="fromGallery" type="file" accept="image/*,video/*" multiple hidden>
+      <div id="gallery"></div>
+    </div>
+  </section>
+
+  <section id="mapView" hidden>
+    <div class="card">
+      <div class="row"><h3 id="mapTitle"></h3><button class="soft fit back">رجوع</button></div>
+      <div class="mapSearchRow"><input id="mapSearch" type="search" placeholder="ابحث بالاسم أو الهاتف أو العنوان"><button id="filterToggle" class="soft fit" aria-expanded="false">الفلاتر</button></div><div id="filterPanel" class="mapFilters" hidden><select id="mapCat"></select><select id="mapRating"><option value="0">كل التقييمات</option><option value="4">4–5 ★</option><option value="3">3–5 ★</option></select><select id="mapAge"><option value="0">كل الزيارات</option><option value="30">لم يزر منذ 30 يوماً</option><option value="90">لم يزر منذ 90 يوماً</option><option value="never">لم يزر أبداً</option></select><button id="mapArea" class="soft">داخل الخريطة الحالية</button></div><div class="mapQuick"><button id="mapNear" class="soft">بالقرب مني</button><button id="mapAll" class="soft">كل المواقع</button><button id="mapRouteNear" class="soft">قرب المسار</button><button id="mapReset" class="soft">إعادة ضبط</button></div><p id="mapStatus" role="status"></p><div id="allMap"></div><div id="mapFallback" hidden></div>
+      <div id="legend" class="chips"></div>
+    </div>
+  </section>
+
+  <section id="followView" hidden><div class="card"><div class="row"><h3>المتابعات والتذكيرات</h3><button class="soft fit back">رجوع</button></div><div class="row"><button id="monthPrev" class="soft fit">‹</button><b id="monthLabel"></b><button id="monthNext" class="soft fit">›</button></div><div id="followCalendar" class="calendarGrid"></div><select id="followFilter"><option value="all">الكل</option><option value="today">اليوم</option><option value="week">الأسبوع القادم</option><option value="month">هذا الشهر</option><option value="late">المتأخرة</option><option value="done">المكتملة</option><option value="day">اليوم المحدد</option></select><button id="enableReminders" class="soft">تفعيل تنبيهات المتصفح</button><p>التنبيهات تعمل أثناء فتح البرنامج فقط.</p><div id="followList"></div></div></section><section id="routeView" hidden><div class="card"><h3>تخطيط الزيارات</h3><label>تاريخ المسار</label><input id="routeDate" type="date"><input id="routeSearch" type="search" placeholder="ابحث بالاسم أو الهاتف أو العنوان"><div id="routeChoices"></div><h3>ترتيب المحطات</h3><div id="routeOrder"></div><button id="routeCalc" class="primary">حساب المسار</button><button id="routeSave" class="soft">حفظ الخطة</button><div id="routeResult" aria-live="polite"></div><div id="routeMap" hidden></div><button id="routeGo" class="accent" hidden>فتح المسار في Google Maps</button></div><div class="card"><h3>الخطط المحفوظة</h3><div id="routePlans"></div></div></section><section id="catView" hidden><div class="card" id="cloudSettings"><h3>Cloud · Google Drive</h3><p id="cloudStatus" role="status">Local</p><label>OAuth Client ID</label><input id="cloudClient" dir="ltr" autocomplete="off" placeholder="...apps.googleusercontent.com"><button id="cloudConnect" class="primary">اتصال بحساب Google / Connect</button><p id="cloudAccount" dir="ltr"></p><div class="row"><button id="cloudSync" class="primary">مزامنة الآن / Sync</button><button id="cloudDisconnect" class="soft">فصل الاتصال / Disconnect</button></div><label><input id="cloudAuto" type="checkbox" style="width:auto"> مزامنة دورية / Auto sync (home)</label><div class="row"><button id="rcQuota" class="soft">Drive storage</button><button id="rcHistoryClear" class="soft">Clear history</button></div><p id="rcQuotaOut" role="status"></p><details><summary id="rcHistoryTitle">Sync history</summary><div id="rcHistory"></div></details><p id="cloudConflict"></p><div id="cloudChoices"></div><details><summary>Google Maps &amp; Calendar</summary><label>Maps API key</label><input id="cloudMapKey" dir="ltr" autocomplete="off"><label><input id="cloudMapsOn" type="checkbox" style="width:auto"> Google Maps (quota / billing)</label><label><input id="cloudCalendarOn" type="checkbox" style="width:auto"> Google Calendar sync (optional)</label><button id="cloudSaveConfig" class="soft">حفظ / Save</button><button id="cloudCalendarSync" class="soft">مزامنة التقويم / Sync calendar</button><p id="cloudCalendarStatus"></p></details><p style="font-size:12px">Launch Candidate · استخدم بيانات اختبار فقط / Test data only</p></div>
+    <div class="card">
+      <div class="row"><h3>التصنيفات</h3><button class="soft fit back">رجوع</button></div>
+      <div class="row">
+        <input id="newCat" placeholder="اسم التصنيف الجديد">
+        <button id="addCat" class="primary fit">إضافة</button>
+      </div>
+      <p>اضغط على أيقونة التصنيف لتغيير الأيقونة واللون</p>
+      <div id="catList"></div>
+    </div>
+    <div class="card">
+      <h3>مظهر التطبيق</h3><label>اللغة</label><select class="lang" aria-label="Language"><option value="ar">العربية</option><option value="en">English</option><option value="tr">Türkçe</option></select>
+      <div class="row"><input id="titleInput" placeholder="اسم البرنامج"><button id="saveTitle" class="primary fit">حفظ</button></div>
+      <button id="coverBtn" class="soft"><svg class="i"><use href="#i-image"/></svg> رفع صورة للواجهة العلوية</button>
+      <button id="coverDel" class="danger">إزالة صورة الواجهة</button>
+      <input id="coverFile" type="file" accept="image/*" hidden>
+    </div>
+    <div class="card">
+      <h3>بيانات المستخدم</h3><input id="userName" placeholder="اسم المستخدم"><input id="userEmail" type="email" placeholder="البريد الإلكتروني"><input id="avatarFile" type="file" accept="image/*" hidden><button id="avatarPick" class="soft">صورة المستخدم</button><button id="avatarRemove" class="soft">إزالة الصورة</button><button id="profileSave" class="primary">حفظ البيانات</button><h3>تغيير كلمة المرور</h3><input id="oldPass" type="password" placeholder="كلمة المرور الحالية"><input id="newPass" type="password" placeholder="كلمة المرور الجديدة"><input id="confirmPass" type="password" placeholder="تأكيد كلمة المرور"><button id="changePass" class="primary">تغيير كلمة المرور</button><p>الاستعادة بالبريد تحتاج خدمة مصادقة خارجية.</p></div><div class="card"><h3>النسخ الاحتياطي</h3>
+      <button id="export" class="soft"><svg class="i"><use href="#i-down"/></svg> تصدير نسخة</button>
+      <button id="importBtn" class="soft"><svg class="i"><use href="#i-up"/></svg> استرجاع نسخة</button>
+      <button id="secureExport" class="soft">تصدير نسخة مشفرة</button><p id="backupHint"></p><p id="backupMessage" role="status"></p><input id="file" type="file" accept=".json,application/json" hidden>
+      <div class="card"><h3>Cloud data check / فحص البيانات</h3><button id="rcInspect" class="soft">فحص البيانات / Inspect data</button><button id="rcImport" class="soft">استيراد V2.4 / Import V2.4</button><pre id="rcStats" style="white-space:pre-wrap;direction:ltr"></pre></div><p id="lastBackup"></p><p id="storageInfo"></p><small>V3.0 Cloud Launch Candidate</small><p id="launchWarning" style="font-size:12px;color:var(--muted)"></p>
+    </div>
+  </section>
+</main>
+<nav><button id="navHome"><svg class="i"><use href="#i-list"/></svg><span>القائمة</span></button><button id="showMap"><svg class="i"><use href="#i-map"/></svg><span>الخريطة</span></button><button id="fab"><svg class="i"><use href="#i-plus"/></svg><span>إضافة</span></button><button id="routeNav"><svg class="i"><use href="#i-nav"/></svg><span>المسارات</span></button><button id="manage"><svg class="i"><use href="#i-gear"/></svg><span>الإعدادات</span></button></nav>
+</div>
+<div id="viewer" hidden>
+  <div class="viewerTop"><button id="viewerPrev" class="soft" aria-label="Previous">‹</button><span id="viewerCount" dir="ltr"></span><button id="viewerNext" class="soft" aria-label="Next">›</button></div><div id="stage"></div><div id="viewerStrip"></div><div class="row viewerExtra"><button id="viewerDownload" class="soft">حفظ الملف</button><button id="viewerShare" class="soft">مشاركة</button></div>
+  <div class="row"><button id="vClose" class="soft">إغلاق</button><button id="vDel" class="danger"><svg class="i"><use href="#i-trash"/></svg> حذف</button></div>
+</div>
+<div id="toast" hidden></div>
+
+<script src="local-lock.js"></script><script>const v3Storage={getItem:k=>localStorage.getItem('clients_v3_launch:'+k),setItem:(k,v)=>localStorage.setItem('clients_v3_launch:'+k,v),removeItem:k=>localStorage.removeItem('clients_v3_launch:'+k)};const v3Session={getItem:k=>sessionStorage.getItem('clients_v3_launch:'+k),setItem:(k,v)=>sessionStorage.setItem('clients_v3_launch:'+k,v),removeItem:k=>sessionStorage.removeItem('clients_v3_launch:'+k)};</script><script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+/* اللغات: العربية، الإنجليزية، التركية */
+const WORDS = {
+"الزيارات السابقة":["Previous visits","Önceki ziyaretler"],"عرض جميع الزيارات":["Show all visits","Tüm ziyaretleri göster"],"عرض آخر 3 زيارات":["Show latest 3 visits","Son 3 ziyareti göster"],"عدد الزيارات":["Visits","Ziyaret sayısı"],"تعديل الزيارة":["Edit visit","Ziyareti düzenle"],"إضافة مرفقات":["Add attachments","Ek dosya ekle"],"إلغاء":["Cancel","İptal"],"تعذر تحميل المرفقات":["Could not load attachments","Ekler yüklenemedi"],"حفظ التعديلات":["Save changes","Değişiklikleri kaydet"],"مرفقات جديدة":["New attachments","Yeni ekler"],
+"المتابعات والتذكيرات": ["Follow-ups & reminders", "Takip ve hatırlatmalar"], "تسجيل صوتي": ["Record audio", "Ses kaydı"], "إيقاف التسجيل": ["Stop recording", "Kaydı durdur"], "إملاء صوتي": ["Dictate", "Sesle yaz"], "استخراج أهم النقاط": ["Extract key points", "Önemli noktaları çıkar"], "الإملاء يعتمد على خدمة المتصفح؛ استخراج النقاط محلي وليس نموذج ذكاء اصطناعي.": ["Dictation uses browser services; key points use local rules, not an AI model.", "Dikte tarayıcı hizmetini kullanır; özet yerel kurallarla çıkarılır, yapay zeka modeli değildir."], "موضوع المتابعة": ["Follow-up subject", "Takip konusu"], "حفظ المتابعة": ["Save follow-up", "Takibi kaydet"], "كل التقييمات": ["All ratings", "Tüm puanlar"], "كل الزيارات": ["All visits", "Tüm ziyaretler"], "لم يزر منذ 30 يوماً": ["Not visited for 30 days", "30 gündür ziyaret edilmedi"], "لم يزر منذ 90 يوماً": ["Not visited for 90 days", "90 gündür ziyaret edilmedi"], "لم يزر أبداً": ["Never visited", "Hiç ziyaret edilmedi"], "بالقرب مني": ["Near me", "Yakınımda"], "داخل الخريطة الحالية": ["Within map bounds", "Harita alanında"], "إعادة ضبط": ["Reset", "Sıfırla"], "قرب المسار المحسوب": ["Near calculated route", "Hesaplanan rota yakınında"], "اليوم": ["Today", "Bugün"], "الأسبوع القادم": ["Next 7 days", "Sonraki 7 gün"], "هذا الشهر": ["This month", "Bu ay"], "المتأخرة": ["Overdue", "Gecikenler"], "المكتملة": ["Completed", "Tamamlananlar"], "اليوم المحدد": ["Selected day", "Seçili gün"], "تفعيل تنبيهات المتصفح": ["Enable browser alerts", "Tarayıcı bildirimlerini aç"], "التنبيهات تعمل أثناء فتح البرنامج فقط.": ["Alerts work only while the app is open.", "Bildirimler yalnızca uygulama açıkken çalışır."], "إكمال": ["Complete", "Tamamla"], "إعادة فتح": ["Reopen", "Tekrar aç"], "إعادة جدولة": ["Reschedule", "Yeniden planla"], "لا توجد متابعات": ["No follow-ups", "Takip yok"], "الميكروفون غير متاح": ["Microphone unavailable", "Mikrofon kullanılamıyor"], "جاري التسجيل": ["Recording", "Kaydediliyor"], "الإملاء غير مدعوم": ["Dictation unavailable", "Dikte desteklenmiyor"], "جاري الإملاء": ["Listening", "Dinleniyor"], "لا توجد ملاحظات": ["No notes", "Not yok"], "احسب المسار أولاً": ["Calculate a route first", "Önce rota hesaplayın"], "نطاق 10 كم بخط مستقيم": ["10 km straight-line radius", "10 km kuş uçuşu yarıçap"], "ضمن 2 كم من خط المسار": ["Within 2 km of route geometry", "Rota çizgisine 2 km yakınlık"], "عرض التنبيهات غير متاح": ["Notifications unavailable", "Bildirimler kullanılamıyor"],
+
+"اللغة": ["Language", "Dil"], "بيانات المستخدم": ["User profile", "Kullanıcı bilgileri"], "اسم المستخدم": ["User name", "Kullanıcı adı"], "البريد الإلكتروني": ["Email", "E-posta"], "صورة المستخدم": ["Profile photo", "Profil fotoğrafı"], "إزالة الصورة": ["Remove photo", "Fotoğrafı kaldır"], "حفظ البيانات": ["Save profile", "Profili kaydet"], "تغيير كلمة المرور": ["Change password", "Şifre değiştir"], "كلمة المرور الحالية": ["Current password", "Mevcut şifre"], "كلمة المرور الجديدة": ["New password", "Yeni şifre"], "تأكيد كلمة المرور": ["Confirm password", "Şifreyi doğrula"], "الاستعادة بالبريد تحتاج خدمة مصادقة خارجية.": ["Email recovery requires an external authentication service.", "E-posta kurtarma harici kimlik doğrulama hizmeti gerektirir."], "الكاميرا": ["Camera", "Kamera"], "تقييم الموقع": ["Place rating", "Yer puanı"], "كلمتا المرور غير متطابقتين": ["Passwords do not match", "Şifreler eşleşmiyor"], "إلغاء التقييم": ["Clear rating", "Puanı kaldır"],
+ "مشاركة":["Share","Paylaş"],"رسالة واتس":["WhatsApp msg","WhatsApp mesaj"],"مرفقات الزيارة":["Visit attachments","Ziyaret ekleri"],"معرض الموقع العام":["Place gallery","Yer galerisi"],"زيارة ميدانية":["Field visit","Saha ziyareti"],"اتصال هاتفي":["Phone call","Telefon görüşmesi"],"متابعة مجدولة":["Scheduled follow-up","Planlı takip"],"تخطيط الزيارات":["Visit planner","Ziyaret planı"],"تاريخ المسار":["Route date","Rota tarihi"],"ترتيب المحطات":["Stop order","Durak sırası"],"حساب المسار":["Calculate route","Rotayı hesapla"],"حفظ الخطة":["Save plan","Planı kaydet"],"الخطط المحفوظة":["Saved plans","Kayıtlı planlar"],"المسارات":["Routes","Rotalar"],"فتح المسار في Google Maps":["Open in Google Maps","Google Maps'te aç"],"أدخل رقم الهاتف الدولي مع رمز الدولة":["Enter international phone with country code","Ülke koduyla telefon girin"],"تعذر حساب مسار الطريق":["Road route unavailable","Yol rotası hesaplanamadı"],"اختر موقعين على الأقل":["Select at least two places","En az iki yer seçin"],"دقيقة":["min","dk"],"الإجمالي":["Total","Toplam"],"وقت غير مسجل":["Time not recorded","Saat kaydedilmemiş"],"جاري الحساب":["Calculating","Hesaplanıyor"],"زمن تقديري دون حركة المرور المباشرة":["Estimated time without live traffic","Canlı trafik olmadan tahmini süre"],"تم الحفظ":["Saved","Kaydedildi"],
+
+ "تسجيل الدخول": [
+  "Sign in",
+  "Giriş yap"
+ ],
+ "أنشئ كلمة مرور": [
+  "Create a password",
+  "Şifre oluşturun"
+ ],
+ "كلمة المرور": [
+  "Password",
+  "Şifre"
+ ],
+ "دخول": [
+  "Enter",
+  "Giriş"
+ ],
+ "مواقعي": [
+  "My Places",
+  "Yerlerim"
+ ],
+ "تسجيل الخروج": [
+  "Sign out",
+  "Çıkış yap"
+ ],
+ "ابحث بالاسم أو الهاتف أو العنوان": [
+  "Search name, phone or address",
+  "Ad, telefon veya adres ara"
+ ],
+ "الأقرب إليّ": [
+  "Nearest to me",
+  "Bana en yakın"
+ ],
+ "مرتبة حسب الأقرب": [
+  "Sorted by nearest",
+  "Yakınlığa göre sıralı"
+ ],
+ "القائمة": [
+  "List",
+  "Liste"
+ ],
+ "الخريطة": [
+  "Map",
+  "Harita"
+ ],
+ "إضافة": [
+  "Add",
+  "Ekle"
+ ],
+ "الإعدادات": [
+  "Settings",
+  "Ayarlar"
+ ],
+ "رجوع": [
+  "Back",
+  "Geri"
+ ],
+ "اسم الموقع *": [
+  "Place name *",
+  "Yer adı *"
+ ],
+ "التصنيف": [
+  "Category",
+  "Kategori"
+ ],
+ "+ تصنيف جديد": [
+  "+ New category",
+  "+ Yeni kategori"
+ ],
+ "رقم الهاتف": [
+  "Phone number",
+  "Telefon numarası"
+ ],
+ "العنوان / ملاحظات": [
+  "Address / notes",
+  "Adres / notlar"
+ ],
+ "تحديد الموقع *": [
+  "Set location *",
+  "Konum belirle *"
+ ],
+ "اضغط على الخريطة أو اسحب العلامة": [
+  "Tap the map or drag the marker",
+  "Haritaya dokunun veya işareti sürükleyin"
+ ],
+ "استخدم موقعي الحالي": [
+  "Use my current location",
+  "Mevcut konumumu kullan"
+ ],
+ "استخراج": [
+  "Extract",
+  "Çıkar"
+ ],
+ "الصق رابط خرائط Google أو الإحداثيات ثم اضغط «استخراج»": [
+  "Paste a Google Maps link or coordinates, then tap Extract",
+  "Google Haritalar bağlantısı veya koordinat yapıştırıp «Çıkar»a dokunun"
+ ],
+ "صورة البطاقة": [
+  "Card image",
+  "Kart görseli"
+ ],
+ "صورة أختارها": [
+  "My own photo",
+  "Seçtiğim fotoğraf"
+ ],
+ "حفظ الموقع": [
+  "Save place",
+  "Yeri kaydet"
+ ],
+ "توجه": [
+  "Directions",
+  "Yol tarifi"
+ ],
+ "واتساب": [
+  "WhatsApp",
+  "WhatsApp"
+ ],
+ "تعديل": [
+  "Edit",
+  "Düzenle"
+ ],
+ "حذف": [
+  "Delete",
+  "Sil"
+ ],
+ "سجل الزيارات": [
+  "Visit log",
+  "Ziyaret kaydı"
+ ],
+ "ملاحظات الزيارة": [
+  "Visit notes",
+  "Ziyaret notları"
+ ],
+ "تسجيل زيارة": [
+  "Add visit",
+  "Ziyaret ekle"
+ ],
+ "صور وفيديو الزيارات": [
+  "Photos and videos",
+  "Fotoğraf ve videolar"
+ ],
+ "تصوير": [
+  "Camera",
+  "Kamera"
+ ],
+ "فيديو": [
+  "Video",
+  "Video"
+ ],
+ "المعرض": [
+  "Gallery",
+  "Galeri"
+ ],
+ "التصنيفات": [
+  "Categories",
+  "Kategoriler"
+ ],
+ "اضغط على أيقونة التصنيف لتغيير الأيقونة واللون": [
+  "Tap a category icon to change its icon and color",
+  "Simge ve rengi değiştirmek için kategori simgesine dokunun"
+ ],
+ "اسم التصنيف الجديد": [
+  "New category name",
+  "Yeni kategori adı"
+ ],
+ "مظهر التطبيق": [
+  "Appearance",
+  "Görünüm"
+ ],
+ "اسم البرنامج": [
+  "App name",
+  "Uygulama adı"
+ ],
+ "حفظ": [
+  "Save",
+  "Kaydet"
+ ],
+ "رفع صورة للواجهة العلوية": [
+  "Upload header image",
+  "Üst görsel yükle"
+ ],
+ "إزالة صورة الواجهة": [
+  "Remove header image",
+  "Üst görseli kaldır"
+ ],
+ "النسخ الاحتياطي": [
+  "Backup",
+  "Yedekleme"
+ ],
+ "تصدير نسخة": [
+  "Export backup",
+  "Yedeği dışa aktar"
+ ],
+ "استرجاع نسخة": [
+  "Restore backup",
+  "Yedeği geri yükle"
+ ],
+ "إغلاق": [
+  "Close",
+  "Kapat"
+ ],
+ "المتصفح لم يسمح بالحفظ": [
+  "The browser did not allow saving",
+  "Tarayıcı kaydetmeye izin vermedi"
+ ],
+ "كلمة المرور 4 خانات على الأقل": [
+  "Password needs at least 4 characters",
+  "Şifre en az 4 karakter olmalı"
+ ],
+ "كلمة المرور غير صحيحة": [
+  "Wrong password",
+  "Yanlış şifre"
+ ],
+ "هل تريد تسجيل الخروج؟": [
+  "Sign out?",
+  "Çıkış yapılsın mı?"
+ ],
+ "المواقع المحفوظة": [
+  "Saved places",
+  "Kayıtlı yerler"
+ ],
+ "الكل": [
+  "All",
+  "Tümü"
+ ],
+ "بدون تصنيف": [
+  "Uncategorized",
+  "Kategorisiz"
+ ],
+ "خط مستقيم": [
+  "straight line",
+  "kuş uçuşu"
+ ],
+ "التفاصيل": [
+  "Details",
+  "Ayrıntılar"
+ ],
+ "لا توجد نتائج مطابقة": [
+  "No matching results",
+  "Eşleşen sonuç yok"
+ ],
+ "لا توجد مواقع بعد. اضغط «إضافة»": [
+  "No places yet. Tap Add",
+  "Henüz yer yok. «Ekle»ye dokunun"
+ ],
+ "م": [
+  "m",
+  "m"
+ ],
+ "كم": [
+  "km",
+  "km"
+ ],
+ "تعذر تحديد موقعك": [
+  "Could not get your location",
+  "Konumunuz alınamadı"
+ ],
+ "جاري تحديد موقعك...": [
+  "Locating...",
+  "Konum alınıyor..."
+ ],
+ "لا توجد مواقع لعرضها": [
+  "No places to show",
+  "Gösterilecek yer yok"
+ ],
+ "المواقع": [
+  "Places",
+  "Yerler"
+ ],
+ "تعذر تحميل الخريطة، تأكد من الإنترنت": [
+  "Map failed to load, check your internet",
+  "Harita yüklenemedi, interneti kontrol edin"
+ ],
+ "تعذر عرض الخريطة": [
+  "Could not show the map",
+  "Harita gösterilemedi"
+ ],
+ "لا توجد زيارات مسجلة": [
+  "No visits yet",
+  "Henüz ziyaret yok"
+ ],
+ "اختر تاريخ الزيارة": [
+  "Choose the visit date",
+  "Ziyaret tarihini seçin"
+ ],
+ "تم تسجيل الزيارة": [
+  "Visit added",
+  "Ziyaret eklendi"
+ ],
+ "حذف هذه الزيارة؟": [
+  "Delete this visit?",
+  "Bu ziyaret silinsin mi?"
+ ],
+ "تم تحديد الموقع": [
+  "Location set",
+  "Konum belirlendi"
+ ],
+ "هذا رابط مختصر. افتحه أولاً، ثم انسخ الرابط الكامل من شريط العنوان في Chrome أو انسخ الإحداثيات.": [
+  "This is a short link. Open it first, then copy the full link from the Chrome address bar, or copy the coordinates.",
+  "Bu kısa bir bağlantı. Önce açın, sonra Chrome adres çubuğundan tam bağlantıyı veya koordinatları kopyalayın."
+ ],
+ "لم أجد إحداثيات في الرابط": [
+  "No coordinates found in the link",
+  "Bağlantıda koordinat bulunamadı"
+ ],
+ "المتصفح لا يسمح بحفظ الوسائط": [
+  "The browser does not allow storing media",
+  "Tarayıcı medya kaydına izin vermiyor"
+ ],
+ "الفيديو أكبر من 50 ميجابايت، صوّر مقطعاً أقصر": [
+  "Video is over 50 MB, record a shorter clip",
+  "Video 50 MB üzerinde, daha kısa çekin"
+ ],
+ "تعذر حفظ الملف، قد تكون المساحة غير كافية": [
+  "Could not save the file, storage may be full",
+  "Dosya kaydedilemedi, depolama dolu olabilir"
+ ],
+ "تمت الإضافة": [
+  "Added",
+  "Eklendi"
+ ],
+ "حذف هذا الملف؟": [
+  "Delete this file?",
+  "Bu dosya silinsin mi?"
+ ],
+ "حذف الموقع مع صوره وفيديوهاته؟": [
+  "Delete this place with its photos and videos?",
+  "Bu yer fotoğraf ve videolarıyla silinsin mi?"
+ ],
+ "تعديل الموقع": [
+  "Edit place",
+  "Yeri düzenle"
+ ],
+ "موقع جديد": [
+  "New place",
+  "Yeni yer"
+ ],
+ "المتصفح لا يدعم عرض الخريطة": [
+  "This browser cannot display the map",
+  "Tarayıcı haritayı gösteremiyor"
+ ],
+ "تعذر تحديد موقعك، حدده على الخريطة": [
+  "Could not locate you, pick it on the map",
+  "Konum alınamadı, haritadan seçin"
+ ],
+ "أدخل اسم الموقع": [
+  "Enter a place name",
+  "Yer adını girin"
+ ],
+ "حدد الموقع على الخريطة": [
+  "Set the location on the map",
+  "Haritada konumu belirleyin"
+ ],
+ "اختر صورة للبطاقة": [
+  "Choose a card photo",
+  "Kart için fotoğraf seçin"
+ ],
+ "تعذر حفظ الصورة": [
+  "Could not save the image",
+  "Görsel kaydedilemedi"
+ ],
+ "تم الحفظ": [
+  "Saved",
+  "Kaydedildi"
+ ],
+ "تم اختيار الصورة": [
+  "Photo selected",
+  "Fotoğraf seçildi"
+ ],
+ "اختر اسماً آخر": [
+  "Choose another name",
+  "Başka bir ad seçin"
+ ],
+ "التصنيف موجود": [
+  "Category already exists",
+  "Kategori zaten var"
+ ],
+ "حذف التصنيف؟ ستبقى مواقعه بدون تصنيف.": [
+  "Delete category? Its places will become uncategorized.",
+  "Kategori silinsin mi? Yerleri kategorisiz kalacak."
+ ],
+ "الاسم الجديد": [
+  "New name",
+  "Yeni ad"
+ ],
+ "جاري تجهيز النسخة...": [
+  "Preparing backup...",
+  "Yedek hazırlanıyor..."
+ ],
+ "تعذر إنشاء النسخة": [
+  "Could not create the backup",
+  "Yedek oluşturulamadı"
+ ],
+ "سيتم استبدال المواقع الحالية. متابعة؟": [
+  "Current places will be replaced. Continue?",
+  "Mevcut yerler değiştirilecek. Devam edilsin mi?"
+ ],
+ "تم الاسترجاع": [
+  "Restored",
+  "Geri yüklendi"
+ ],
+ "ملف غير صالح": [
+  "Invalid file",
+  "Geçersiz dosya"
+ ],
+ "لم تأخذ نسخة احتياطية منذ فترة": [
+  "You have no recent backup",
+  "Yakın zamanda yedek almadınız"
+ ],
+ "انسخ الآن": [
+  "Back up now",
+  "Şimdi yedekle"
+ ],
+ "لاحقاً": [
+  "Later",
+  "Sonra"
+ ],
+ "آخر نسخة": [
+  "Last backup",
+  "Son yedek"
+ ],
+ "لم تُصدّر أي نسخة بعد": [
+  "No backup exported yet",
+  "Henüz yedek alınmadı"
+ ],
+ "مطاعم": [
+  "Restaurants",
+  "Restoranlar"
+ ],
+ "بقالة": [
+  "Groceries",
+  "Bakkal"
+ ],
+ "ورش تصليح": [
+  "Repair shops",
+  "Tamir atölyeleri"
+ ],
+ "أماكن عامة": [
+  "Public places",
+  "Genel yerler"
+ ]
+};
+Object.assign(WORDS,{
+'بحث رمز الدولة':['Search country code','Ülke kodu ara'],'الفلاتر':['Filters','Filtreler'],'كل المواقع':['All places','Tüm yerler'],'قرب المسار':['Near route','Rotaya yakın'],'جاري الحفظ':['Saving','Kaydediliyor'],'إلغاء التعديلات غير المحفوظة؟':['Discard unsaved changes?','Kaydedilmemiş değişiklikler silinsin mi?'],'رقم الهاتف غير صالح':['Invalid phone number','Geçersiz telefon numarası'],'اختر تطبيق واتساب':['Choose WhatsApp app','WhatsApp uygulamasını seçin'],'حفظ الملف':['Save file','Dosyayı kaydet'],'أغلق التبويبات القديمة ثم أعد التحميل':['Close old tabs and reload','Eski sekmeleri kapatıp yenileyin'],'تعذر تحميل طبقات الخريطة':['Map layers unavailable','Harita katmanları yüklenemedi'],'جاري تحميل الخريطة':['Loading map','Harita yükleniyor'],'مساحة التخزين':['Storage used','Depolama kullanımı'],'لا توجد مواقع لعرضها':['No places to show','Gösterilecek yer yok'],'حفظ نسخة قبل الاسترجاع':['Save backup before restoring','Geri yüklemeden önce yedekle'],'تعذر الاسترجاع':['Restore failed','Geri yükleme başarısız'],'المرفقات':['Attachments','Ekler'],'الزيارات':['Visits','Ziyaretler'],'المواقع':['Places','Yerler'],'حفظ التعديلات':['Save changes','Değişiklikleri kaydet']});
+let lang = 'ar';
+try { const l = v3Storage.getItem('app_lang'); if (['ar', 'en', 'tr'].includes(l)) lang = l; } catch (e) {}
+const T = k => lang === 'ar' || !WORDS[k] ? k : WORDS[k][lang === 'en' ? 0 : 1];
+
+// يحفظ النصوص الثابتة الأصلية لترجمتها عند تبديل اللغة
+const staticText = [];
+(function collect() {
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const n = walk.currentNode, k = n.nodeValue.trim();
+    if (WORDS[k]) staticText.push(() => n.nodeValue = T(k));
+  }
+  document.querySelectorAll('[placeholder]').forEach(el => {
+    const k = el.getAttribute('placeholder');
+    if (WORDS[k]) staticText.push(() => el.placeholder = T(k));
+  });
+})();
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  staticText.forEach(f => f());
+  document.querySelectorAll('.lang').forEach(s => s.value = lang);
+}
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'clients_v1', CATS = 'places_cats', PASS = 'clients_pass';
+const DEFAULT_CATS = ['مطاعم', 'بقالة', 'ورش تصليح', 'أماكن عامة'];
+const OLD_CATS = { '🍽️ مطاعم': 'مطاعم', '🛒 بقالة': 'بقالة', '🔧 ورش تصليح': 'ورش تصليح', '🌳 أماكن عامة': 'أماكن عامة' };
+const STYLES = 'places_catstyle';
+const ICONS = ['food', 'cart', 'wrench', 'tree', 'health', 'fuel', 'school', 'work', 'house', 'star', 'pin'];
+const COLORS = ['#dc2626', '#2563eb', '#d97706', '#16a34a', '#9333ea', '#db2777', '#0891b2', '#78350f'];
+let styles = {};
+let places = [], cats = [], filter = 'all', editing = null, map, marker, toastTimer;
+
+function read(k) { try { return v3Storage.getItem(k); } catch (e) { return null; } }
+function write(k, v) {
+  try { v3Storage.setItem(k, v); return true; }
+  catch (e) { alert(T('المتصفح لم يسمح بالحفظ')); return false; }
+}
+function parse(k, fallback) {
+  try { const v = JSON.parse(read(k)); return Array.isArray(v) ? v : fallback; } catch (e) { return fallback; }
+}
+function savePlaces(next) { if (!write(KEY, JSON.stringify(next))) return false; places = next; return true; }
+function saveCats(next) { if (!write(CATS, JSON.stringify(next))) return false; cats = next; return true; }
+const ic = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
+const catName = c => !c ? T('بدون تصنيف') : DEFAULT_CATS.includes(c) ? T(c) : c;
+function catStyle(c) {
+  const i = cats.indexOf(c), s = Object.hasOwn(styles, c) ? styles[c] : {};
+  return {
+    icon: ICONS.includes(s.icon) ? s.icon : (i >= 0 && i < 4 ? ICONS[i] : 'pin'),
+    color: COLORS.includes(s.color) ? s.color : (i >= 0 ? COLORS[i % COLORS.length] : '#6b7280')
+  };
+}
+const catIcon = c => `<span style="color:${catStyle(c).color}">${ic(catStyle(c).icon)}</span>`;
+function saveStyles(next) { if (write(STYLES, JSON.stringify(next))) styles = next; }
+function loadData() {
+  places = parse(KEY, []);
+  cats = parse(CATS, DEFAULT_CATS.slice());
+  try { styles = JSON.parse(read(STYLES)) || {}; } catch (e) { styles = {}; }
+  // ترقية أسماء التصنيفات القديمة (بالرموز التعبيرية)
+  const fix = c => Object.hasOwn(OLD_CATS, c) ? OLD_CATS[c] : c;
+  if (cats.some(c => fix(c) !== c) || places.some(p => fix(p.category) !== p.category)) {
+    savePlaces(places.map(p => ({ ...p, category: fix(p.category || '') })));
+    saveCats([...new Set(cats.map(fix))]);
+  }
+}
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function toast(msg) {
+  $('toast').textContent = msg;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').hidden = true, 2500);
+}
+
+/* تخزين الصور والفيديو (IndexedDB) */
+let dbPromise;
+function db() {
+  return dbPromise || (dbPromise = new Promise((ok, no) => {
+    const q = indexedDB.open('clients_v3_launch_places_media', 2);
+    q.onupgradeneeded = () => { const st=q.result.objectStoreNames.contains('media')?q.transaction.objectStore('media'):q.result.createObjectStore('media',{keyPath:'id'}); if(!st.indexNames.contains('placeId'))st.createIndex('placeId','placeId'); if(!st.indexNames.contains('visitId'))st.createIndex('visitId','visitId'); };
+    q.onblocked=()=>toast(T('أغلق التبويبات القديمة ثم أعد التحميل'));
+    q.addEventListener('success',()=>{q.result.onversionchange=()=>{q.result.close();dbPromise=null;};});
+    q.onsuccess = () => ok(q.result);
+    q.onerror = () => no(q.error);
+  }));
+}
+async function tx(mode, fn) {
+  const d = await db();
+  return new Promise((ok, no) => {
+    const t = d.transaction('media', mode), req = fn(t.objectStore('media'));
+    t.oncomplete = () => ok(req && req.result);
+    t.onerror = t.onabort = () => no(t.error);
+  });
+}
+const getItem = id => tx('readonly', s => s.get(id)).catch(() => null);
+const allItems = () => tx('readonly', s => s.getAll());
+const placeItems = id => tx('readonly',s=>s.index('placeId').getAll(id));
+const visitItems = id => tx('readonly',s=>s.index('visitId').getAll(id));
+const putItem = item => tx('readwrite', s => s.put(item));
+const delItem = id => tx('readwrite', s => s.delete(id));
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+async function shrink(file, max) {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.();
+  return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(), 'image/jpeg', .84));
+}
+
+</script>
+<script>
+/* صورة مصغرة من الخريطة مع الدبوس */
+function snapshot(lat, lng) {
+  if (!map) return Promise.resolve(null);
+  return new Promise(done => {
+    let timer;
+    const finish = () => {
+      clearTimeout(timer); map.off('idle', finish);
+      try {
+        if (!map.isStyleLoaded() || !map.areTilesLoaded()) return done(null);
+        const src = map.getCanvas(), side = Math.min(src.width, src.height);
+        const c = document.createElement('canvas'); c.width = c.height = 320;
+        const g = c.getContext('2d');
+        g.drawImage(src, (src.width - side) / 2, (src.height - side) / 2, side, side, 0, 0, 320, 320);
+        g.fillStyle = '#dc2626'; g.strokeStyle = '#fff'; g.lineWidth = 6;
+        g.beginPath(); g.moveTo(160, 160);
+        g.bezierCurveTo(100, 90, 120, 55, 160, 55);
+        g.bezierCurveTo(200, 55, 220, 90, 160, 160);
+        g.stroke(); g.fill();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(160, 94, 13, 0, 7); g.fill();
+        c.toBlob(done, 'image/jpeg', .85);
+      } catch (e) { done(null); }
+    };
+    map.resize();
+    map.jumpTo({ center: [lng, lat], zoom: 15 });
+    map.on('idle', finish);
+    timer = setTimeout(finish, 6000);
+    map.triggerRepaint();
+  });
+}
+
+/* خريطة كل المواقع */
+let allMap, pins = [];
+const color = c => catStyle(c).color;
+$('showMap').onclick = () => {
+  const list = places.filter(p => filter === 'all' || (p.category || '') === filter);
+  if (!list.length) return toast(T('لا توجد مواقع لعرضها'));
+  show('mapView');
+  $('mapTitle').textContent = T('المواقع') + ' (' + list.length + ')';
+  $('legend').innerHTML = [...new Set(list.map(p => p.category || ''))].map(c =>
+    `<span class="chip">${catIcon(c)} ${esc(catName(c))}</span>`).join('');
+  if (!window.maplibregl) return $('allMap').textContent = T('تعذر تحميل الخريطة، تأكد من الإنترنت');
+  try {
+    if (!allMap) {
+      initMap(); // يجهز دعم الأسماء العربية
+      allMap = new maplibregl.Map({ container: 'allMap', style: 'https://tiles.openfreemap.org/styles/liberty', center: [46.6753, 24.7136], zoom: 10 });
+      allMap.addControl(new maplibregl.NavigationControl(), 'top-left');
+    }
+    allMap.resize();
+    pins.forEach(m => m.remove());
+    const bounds = new maplibregl.LngLatBounds();
+    pins = list.map(p => {
+      const box = document.createElement('div');
+      box.innerHTML = `<b>${esc(p.name)}</b><button class="primary">${T('التفاصيل')}</button>`;
+      box.querySelector('button').onclick = () => openDetail(p.id);
+      bounds.extend([p.lng, p.lat]);
+      return new maplibregl.Marker({ color: color(p.category) }).setLngLat([p.lng, p.lat])
+        .setPopup(new maplibregl.Popup().setDOMContent(box)).addTo(allMap);
+    });
+    allMap.fitBounds(bounds, { padding: 50, maxZoom: 15, duration: 0 });
+  } catch (e) { toast(T('تعذر عرض الخريطة')); }
+};
+
+/* استخراج الإحداثيات من رابط */
+function parseLink(text) {
+  let t = text.trim();
+  try { t = decodeURIComponent(t); } catch (e) {}
+  const n = '(-?\\d{1,3}(?:\\.\\d+)?)', pair = n + '\\s*[,،]\\s*\\+?' + n;
+  const patterns = [
+    '!3d' + n + '!4d' + n,
+    '[?&](?:q|query|destination|daddr|ll)=(?:loc:)?' + pair,
+    '/(?:search|place|dir)/' + pair,
+    '@' + pair,
+    '^(?:geo:)?' + pair + '$'
+  ];
+  for (const x of patterns) {
+    const m = t.match(new RegExp(x));
+    if (m && Math.abs(m[1]) <= 90 && Math.abs(m[2]) <= 180) return { lat: +m[1], lng: +m[2] };
+  }
+  return null;
+}
+$('useLink').onclick = () => {
+  const text = $('link').value, c = parseLink(text);
+  if (c) { setPoint(c.lat, c.lng, true); return toast(T('تم تحديد الموقع')); }
+  if (/goo\.gl/.test(text)) return alert(T('هذا رابط مختصر. افتحه أولاً، ثم انسخ الرابط الكامل من شريط العنوان في Chrome أو انسخ الإحداثيات.'));
+  toast(T('لم أجد إحداثيات في الرابط'));
+};
+/* الخريطة: OpenFreeMap */
+function initMap() {
+  if (map) return map.resize();
+  if (!window.maplibregl) return $('map').textContent = T('تعذر تحميل الخريطة، تأكد من الإنترنت');
+  try {
+    // لعرض الأسماء العربية على الخريطة بشكل صحيح
+    prepareRTL();
+    map = new maplibregl.Map({
+      container: 'map',
+      style: 'https://tiles.openfreemap.org/styles/liberty',
+      center: [46.6753, 24.7136],
+      zoom: 10,
+      preserveDrawingBuffer: true
+    });
+    map.addControl(new maplibregl.NavigationControl(), 'top-left');
+    map.on('click', e => setPoint(e.lngLat.lat, e.lngLat.lng));
+  } catch (e) { $('map').textContent = T('المتصفح لا يدعم عرض الخريطة'); }
+}
+function setPoint(lat, lng, center) {
+  $('coords').value = Number(lat).toFixed(6) + ', ' + Number(lng).toFixed(6);
+  if (!map) return;
+  if (!marker) {
+    marker = new maplibregl.Marker({ color: '#0f766e', draggable: true }).setLngLat([lng, lat]).addTo(map);
+    marker.on('dragend', () => { const l = marker.getLngLat(); setPoint(l.lat, l.lng); });
+  } else marker.setLngLat([lng, lat]);
+  if (center) map.jumpTo({ center: [lng, lat], zoom: 15 });
+}
+function readCoords() {
+  const parts = $('coords').value.split(/[,،]/).map(s => s.trim());
+  const lat = Number(parts[0]), lng = Number(parts[1]);
+  if (parts.length !== 2 || !parts[0] || !parts[1] || !(Math.abs(lat) <= 90) || !(Math.abs(lng) <= 180)) return null;
+  return { lat, lng };
+}
+$('coords').onchange = () => { const c = readCoords(); if (c) setPoint(c.lat, c.lng, true); };
+$('myLoc').onclick = () => {
+  const fail = () => toast(T('تعذر تحديد موقعك، حدده على الخريطة'));
+  if (!navigator.geolocation) return fail();
+  toast(T('جاري تحديد موقعك...'));
+  navigator.geolocation.getCurrentPosition(
+    p => setPoint(p.coords.latitude, p.coords.longitude, true),
+    fail, { enableHighAccuracy: true, timeout: 10000 });
+};
+</script>
+<script>
+const urls = {};
+function url(slot, blob) {
+  (urls[slot] || (urls[slot] = [])).push(URL.createObjectURL(blob));
+  return urls[slot][urls[slot].length - 1];
+}
+function freeUrls(slot) { (urls[slot] || []).forEach(u => URL.revokeObjectURL(u)); urls[slot] = []; }
+
+/* الترويسة */
+async function applyHeader() {
+  const title = read('app_name') || T('مواقعي');
+  $('appName').textContent = title; $('titleInput').value = read('app_name') || ''; document.title = title;
+  const cover = await getItem('cover'); const avatar=await getItem('avatar');freeUrls('avatar');$('avatar').innerHTML=avatar?`<img alt="" src="${url('avatar',avatar.blob)}">`:'👤';$('avatar').title=read('profile_name')||'';$('coverPanel').hidden=!cover;
+  freeUrls('cover');
+  $('coverPanel').style.backgroundImage = cover
+    ? `linear-gradient(rgba(0,0,0,.1), rgba(0,0,0,.55)), url("${url('cover', cover.blob)}")` : '';
+}
+
+/* الدخول */
+
+const lockText=(ar,en,tr)=>lang==='ar'?ar:lang==='tr'?tr:en;
+$('enter').onclick = async () => {
+  if($('enter').disabled)return; $('enter').disabled=true;
+  try {
+    const p=$('pass').value,saved=read(PASS);
+    if (!saved) { if(p.length<12)return toast(lockText('اختر كلمة مرور من 12 حرفاً على الأقل','Choose at least 12 characters','En az 12 karakter seçin')); if(!write(PASS,await ClientsLocalLock.create(p)))return; }
+    else if(!(await ClientsLocalLock.verify(p,saved)))return toast(T('كلمة المرور غير صحيحة'));
+    $('pass').value='';start();
+  } catch(e){toast(lockText('تعذر فتح القفل المحلي','Local unlock failed','Yerel kilit açılamadı'));}finally{$('enter').disabled=false;}
+};
+function start() {
+  loadData();
+  $('lock').hidden = true;
+  $('app').hidden = false;
+  applyHeader();
+  show('home');
+  navigator.storage?.persist?.().catch(() => {});
+}
+$('pass').onkeydown = e => { if (e.key === 'Enter') $('enter').click(); };
+$('logout').onclick = () => {
+  if (!confirm(T('هل تريد تسجيل الخروج؟'))) return;
+  try { v3Session.removeItem('logged'); } catch (e) {}
+  location.reload();
+};
+
+/* التنقل */
+function show(view) {
+  ['home', 'formView', 'detailView', 'mapView', 'catView', 'routeView', 'followView'].forEach(v => $(v).hidden = v !== view);
+  const active = { home: 'navHome', mapView: 'showMap', formView: 'fab', catView: 'manage', detailView: 'navHome', routeView:'routeNav',followView:'navHome' }[view];
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.id === active));
+  if (view === 'home') {renderHome();renderDue();} if(view==='followView')renderFollows();
+  if (view === 'catView') renderCats();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.back').forEach(b => b.onclick = () => show('home'));
+$('manage').onclick = () => show('catView');
+$('navHome').onclick = () => show('home');
+$('fab').onclick = () => openForm(null);
+
+/* القائمة */
+function renderHome() {
+  if (filter !== 'all' && filter !== '' && !cats.includes(filter)) filter = 'all';
+  $('sub').textContent = T('المواقع المحفوظة') + ': ' + places.length;
+  checkBackup();
+  const count = c => places.filter(p => (p.category || '') === c).length;
+  const chips = [['all', T('الكل'), places.length], ...cats.map(c => [c, catName(c), count(c)])];
+  if (count('') || filter === '') chips.push(['', T('بدون تصنيف'), count('')]);
+  $('chips').innerHTML = chips.map(([v, t, n]) =>
+    `<button class="chip ${v === filter ? 'on' : ''}" data-cat="${esc(v)}">${v && v !== 'all' ? catIcon(v) + ' ' : ''}${esc(t)} (${n})</button>`).join('');
+
+  const q = $('search').value.trim().toLowerCase();
+  const found = places.filter(p =>
+    (filter === 'all' || (p.category || '') === filter) &&
+    [p.name, p.phone, p.address].join(' ').toLowerCase().includes(q));
+  if (here) found.sort((a, b) => distance(a) - distance(b));
+  $('near').textContent = T(here ? 'مرتبة حسب الأقرب' : 'الأقرب إليّ');
+
+  freeUrls('list');
+  $('list').innerHTML = found.map(p => `
+    <div class="card">
+      <div class="head" data-act="open" data-id="${esc(p.id)}">
+        <div class="thumbStack"><div class="thumb" data-thumb="${esc(p.id)}">${catIcon(p.category)}</div>${starDisplay(p.rating)}</div>
+        <div class="info">
+          <h3>${esc(p.name)}</h3>
+          ${here ? `<p>${distanceText(p)} (${T('خط مستقيم')})</p>` : ''}
+          ${p.category ? `<span class="tag">${catIcon(p.category)} ${esc(catName(p.category))}</span>` : ''}
+          <p class="cardVisitCount">${ic('pin')} ${T('عدد الزيارات')}: ${(p.visits||[]).length}</p>
+        </div>
+      </div>
+      ${p.address ? `<p class="cardAddress">${esc(p.address)}</p>` : ''}
+      <div class="actions">
+        <button class="primary" data-act="go" data-id="${esc(p.id)}">${ic('nav')} ${T('توجه')}</button>
+        <button class="shareBtn" data-act="share" data-id="${esc(p.id)}">${ic('share')} ${T('مشاركة')}</button>
+        <button class="wa" data-act="message" data-id="${esc(p.id)}">${ic('chat')} ${T('رسالة واتس')}</button>
+        <button class="soft fit" data-act="open" data-id="${esc(p.id)}">${T('التفاصيل')}</button>
+      </div>
+    </div>`).join('') ||
+    `<div class="empty">${T(places.length ? 'لا توجد نتائج مطابقة' : 'لا توجد مواقع بعد. اضغط «إضافة»')}</div>`;
+  document.querySelectorAll('[data-thumb]').forEach(async el => {
+    const t = await getItem('thumb-' + el.dataset.thumb);
+    if (t && el.isConnected) el.innerHTML = `<img alt="" src="${url('list', t.blob)}">`;
+  });
+}
+$('search').oninput = renderHome;
+
+/* الأقرب */
+let here = null;
+function distance(p) {
+  const rad = d => d * Math.PI / 180;
+  const a = Math.sin(rad(p.lat - here.lat) / 2) ** 2 +
+    Math.cos(rad(here.lat)) * Math.cos(rad(p.lat)) * Math.sin(rad(p.lng - here.lng) / 2) ** 2;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+function distanceText(p) {
+  const km = distance(p);
+  return km < 1 ? Math.round(km * 1000) + ' ' + T('م') : km.toFixed(1) + ' ' + T('كم');
+}
+$('near').onclick = () => {
+  if (here) { here = null; return renderHome(); }
+  const fail = () => toast(T('تعذر تحديد موقعك'));
+  if (!navigator.geolocation) return fail();
+  toast(T('جاري تحديد موقعك...'));
+  navigator.geolocation.getCurrentPosition(pos => {
+    here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    renderHome();
+  }, fail, { enableHighAccuracy: true, timeout: 10000 });
+};
+
+/* سجل الزيارات */
+function today() {
+  const d = new Date();
+  return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+function localTime(){const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(11,16)}
+
+const visitTypes={visit:'زيارة ميدانية',call:'اتصال هاتفي',follow:'متابعة مجدولة'};
+let showAllVisits=false, visitRenderVersion=0, editVisitId=null, editAttachments=[], visitBusy=false;
+function visitLabel(v){return T(visitTypes[v.type]||visitTypes.visit);}
+function visitTime(v){return esc(v.date)+(v.time?' — '+esc(v.time):' — '+esc(T('وقت غير مسجل')));}
+function sortedVisits(p){return [...(p.visits||[])].sort((a,b)=>(b.date+' '+(b.time||'')+' '+(b.createdAt||'')).localeCompare(a.date+' '+(a.time||'')+' '+(a.createdAt||'')));}
+function visitButtons(v){return `<div class="visitActions"><button class="soft" data-vedit="${esc(v.id)}">${ic('edit')} ${T('تعديل')}</button><button class="soft" data-vshare="${esc(v.id)}">${ic('share')} ${T('مشاركة')}</button><button class="danger" data-v="${esc(v.id)}">${ic('trash')} ${T('حذف')}</button></div>`;}
+function visitPreviews(items){return '<div class="visitPreviews">'+items.filter(m=>!m.blob.type.startsWith('audio')).map(m=>{const src=url('visitCards',m.blob),video=m.blob.type.startsWith('video');return `<button class="soft" data-vmedia="${esc(m.id)}" aria-label="${T(video?'فيديو':'تصوير')}">${video?`<video muted preload="metadata" src="${src}#t=0.1"></video><span>▶</span>`:`<img alt="" loading="lazy" src="${src}">`}</button>`;}).join('')+'</div>'+items.filter(m=>m.blob.type.startsWith('audio')).map(m=>`<div class="row"><audio class="visitAudio" controls preload="none" src="${url('visitCards',m.blob)}"></audio><button class="soft fit" data-vmedia="${esc(m.id)}" aria-label="${T('التفاصيل')}">${ic('chat')}</button></div>`).join('');}
+async function renderVisits(){const p=place();if(!p)return;const token=++visitRenderVersion,list=sortedVisits(p);let media=[],warn='';try{media=(await placeItems(p.id)).filter(m=>m.kind==='visit');}catch(e){warn=T('تعذر تحميل المرفقات');}if(current!==p.id||token!==visitRenderVersion)return;const draft=captureEdit();const open=new Map([...$('visitCards').querySelectorAll('details[data-visit]')].map(el=>[el.dataset.visit,el.open]));freeUrls('visitCards');$('visitCount').textContent=T('عدد الزيارات')+': '+list.length;$('visitMore').hidden=list.length<=3;$('visitMore').textContent=T(showAllVisits?'عرض آخر 3 زيارات':'عرض جميع الزيارات');$('visitCards').innerHTML=(warn?`<p>${esc(warn)}</p>`:'')+(list.slice(0,showAllVisits?list.length:3).map(v=>`<details class="visitCard" data-visit="${esc(v.id)}" ${open.get(v.id)!==false?'open':''}><summary><span class="tag">${ic(v.type==='call'?'chat':'pin')}</span><div><b>${visitLabel(v)}</b><time dir="ltr">${visitTime(v)}</time></div></summary><div class="visitNote">${esc(v.note)}</div>${visitPreviews(media.filter(m=>m.visitId===v.id))}${visitButtons(v)}${editVisitId===v.id?visitEditor(v):''}</details>`).join('')||`<p>${T('لا توجد زيارات مسجلة')}</p>`);$('visits').innerHTML='<div class="timeline">'+(list.map(v=>`<div class="event"><time dir="ltr">${visitTime(v)}</time><h4>${visitLabel(v)}</h4><p>${esc(v.note)}</p><div class="visitMedia">${media.filter(m=>m.visitId===v.id).map(m=>`<button class="soft" data-vmedia="${esc(m.id)}">${ic(m.blob.type.startsWith('audio')?'chat':m.blob.type.startsWith('video')?'video':'image')} ${T(m.blob.type.startsWith('audio')?'تسجيل صوتي':m.blob.type.startsWith('video')?'فيديو':'تصوير')}</button>`).join('')}</div>${visitButtons(v)}</div>`).join('')||T('لا توجد زيارات مسجلة'))+'</div>';restoreEdit(draft);}
+function visitEditor(v){return `<div class="visitEdit"><b>${T('تعديل الزيارة')}</b><div class="row"><input id="editVDate" type="date" value="${esc(v.date)}"><input id="editVTime" type="time" value="${esc(v.time||'')}"></div><select id="editVType">${Object.entries(visitTypes).map(([k,t])=>`<option value="${k}" ${k===(v.type||'visit')?'selected':''}>${T(t)}</option>`).join('')}</select><textarea id="editVNote" rows="4">${esc(v.note)}</textarea><label>${T('مرفقات جديدة')}</label><div class="row"><button class="soft" data-epick="editPhoto">${ic('camera')} ${T('تصوير')}</button><button class="soft" data-epick="editVideo">${ic('video')} ${T('فيديو')}</button><button class="soft" data-epick="editFiles">${ic('image')} ${T('المعرض')}</button></div><input id="editPhoto" type="file" accept="image/*" capture="environment" hidden><input id="editVideo" type="file" accept="video/*" capture="environment" hidden><input id="editFiles" type="file" accept="image/*,video/*,audio/*" multiple hidden><div id="editPending"></div><div class="row"><button class="primary" data-esave="${esc(v.id)}">${T('حفظ التعديلات')}</button><button class="soft" data-ecancel="1">${T('إلغاء')}</button></div></div>`;}
+function renderEditPending(){if($('editPending'))drawPending('editPending',editAttachments,'eremove');}
+$('timelineToggle').onclick=()=>{$('visits').hidden=!$('visits').hidden;$('timelineToggle').setAttribute('aria-expanded',String(!$('visits').hidden));};
+$('visitMore').onclick=()=>{if(editVisitId)return;showAllVisits=!showAllVisits;renderVisits();};
+$('addVisit').onclick=async()=>{if(editVisitId||visitBusy)return toast(T('حفظ التعديلات'));const p=place(),date=$('vDate').value,time=$('vTime').value||localTime();if(!date)return toast(T('اختر تاريخ الزيارة'));const v={id:newId(),date,time,createdAt:new Date().toISOString(),type:$('vType').value,note:$('vNote').value.trim()};const files=[...pendingFiles],saved=[];visitBusy=true;$('addVisit').disabled=true;try{for(const f of files){const video=f.type.startsWith('video'),audio=f.type.startsWith('audio');if((video||audio)&&f.size>50*1024*1024)throw Error(T('الفيديو أكبر من 50 ميجابايت، صوّر مقطعاً أقصر'));if(!video&&!audio&&!f.type.startsWith('image/'))throw Error(T('ملف غير صالح'));const id=newId();await putItem({id,placeId:p.id,visitId:v.id,kind:'visit',blob:video||audio?f:await shrink(f,1600)});saved.push(id);$('addVisit').textContent=T('جاري الحفظ')+' '+saved.length+'/'+files.length;}if(!savePlaces(places.map(x=>x.id===p.id?{...x,visits:[...(x.visits||[]),v]}:x)))throw Error(T('المتصفح لم يسمح بالحفظ'));if(current===p.id){$('vNote').value='';resetPending();$('vTime').value=localTime();renderVisits();}toast(T('تم تسجيل الزيارة'));}catch(e){for(const id of saved)await delItem(id).catch(()=>{});alert(e.message||T('تعذر حفظ الملف، قد تكون المساحة غير كافية'));}finally{visitBusy=false;$('addVisit').disabled=false;$('addVisit').textContent=T('تسجيل زيارة');}};
+async function visitAction(e){const b=e.target.closest('button');if(!b||visitBusy)return;const d=b.dataset,p=place();if(!p)return;
+if(d.epick)return $(d.epick).click();if(d.eremove!==undefined){editAttachments.splice(+d.eremove,1);return renderEditPending();}
+if(d.ecancel){if(!confirm(T('إلغاء التعديلات غير المحفوظة؟')))return;editVisitId=null;editAttachments=[];freeUrls('editPending');return renderVisits();}
+if(d.vmedia){return openMedia(d.vmedia);}
+const id=d.vedit||d.vshare||d.v||d.esave,v=(p.visits||[]).find(x=>x.id===id);if(!v)return;
+if(d.vshare){const text=[p.name,visitLabel(v),v.date+(v.time?' '+v.time:''),v.note].filter(Boolean).join('\n');window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');return;}
+if(d.vedit){if(editVisitId===id)return; if(editVisitId&&editVisitId!==id)return toast(T('حفظ التعديلات'));editVisitId=id;editAttachments=[];showAllVisits=true;await renderVisits();const el=[...$('visitCards').querySelectorAll('details')].find(x=>x.dataset.visit===id);if(el){el.open=true;el.scrollIntoView({block:'center',behavior:'smooth'});}return;}
+if(d.esave){const date=$('editVDate').value,time=$('editVTime').value,type=$('editVType').value,note=$('editVNote').value.trim();if(!date)return toast(T('اختر تاريخ الزيارة'));visitBusy=true;b.disabled=true;const saved=[];try{for(const f of editAttachments){const av=/^(audio|video)\//.test(f.type);if(!av&&!f.type.startsWith('image/'))throw Error(T('ملف غير صالح'));if(av&&f.size>50*1024*1024)throw Error(T('الفيديو أكبر من 50 ميجابايت، صوّر مقطعاً أقصر'));const mid=newId();await putItem({id:mid,placeId:p.id,visitId:id,kind:'visit',blob:av?f:await shrink(f,1600)});saved.push(mid);b.textContent=T('جاري الحفظ')+' '+saved.length+'/'+editAttachments.length;}if(!places.find(x=>x.id===p.id)?.visits?.some(x=>x.id===id)||!savePlaces(places.map(x=>x.id===p.id?{...x,visits:x.visits.map(y=>y.id===id?{...y,date,time,type,note,updatedAt:new Date().toISOString()}:y)}:x)))throw Error(T('المتصفح لم يسمح بالحفظ'));if(current===p.id){editVisitId=null;editAttachments=[];await renderVisits();}toast(T('تم الحفظ'));}catch(err){for(const mid of saved)await delItem(mid).catch(()=>{});alert(err.message||T('تعذر حفظ الملف، قد تكون المساحة غير كافية'));}finally{visitBusy=false;b.disabled=false;b.textContent=T('حفظ التعديلات');}return;}
+if(d.v&&(!editVisitId||editVisitId===id)&&confirm(T('حذف هذه الزيارة؟'))){if(savePlaces(places.map(x=>x.id===p.id?{...x,visits:x.visits.filter(y=>y.id!==id)}:x))){if(editVisitId===id){editVisitId=null;editAttachments=[];}try{for(const m of await visitItems(id))if(m.placeId===p.id)await delItem(m.id);}catch(e){}renderVisits();}}}
+$('visits').onclick=visitAction;$('visitCards').onclick=visitAction;$('visitCards').onchange=e=>{if(!visitBusy&&['editPhoto','editVideo','editFiles'].includes(e.target.id)){editAttachments.push(...e.target.files);e.target.value='';renderEditPending();}};
+
+$('chips').onclick = e => {
+  const b = e.target.closest('[data-cat]');
+  if (b) { filter = b.dataset.cat; renderHome(); }
+};
+function go(p) {
+  window.open(`https://www.google.com/maps/dir/?api=1&destination=${Number(p.lat)},${Number(p.lng)}&travelmode=driving`, '_blank');
+}
+function share(p) {
+  const text = [p.name, p.address, p.phone, `https://www.google.com/maps/search/?api=1&query=${Number(p.lat)},${Number(p.lng)}`].filter(Boolean).join('\n');
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+}
+$('list').onclick = e => {
+  const b = e.target.closest('[data-act]');
+  const p = b && places.find(x => x.id === b.dataset.id);
+  if (!p) return;
+  if (b.dataset.act === 'go') go(p);
+  else if (b.dataset.act === 'share') share(p);
+   else if (b.dataset.act === 'message') message(p);
+  else openDetail(p.id);
+};
+
+/* التفاصيل والمعرض */
+let current = null, viewing = null;
+const place = () => places.find(p => p.id === current);
+async function openDetail(id) {
+  current = id;
+  const p = place();
+  $('dName').textContent = p.name;
+  $('dInfo').innerHTML = `<div id="detailStars" class="stars"></div>` +
+    (p.category ? `<span class="tag">${catIcon(p.category)} ${esc(catName(p.category))}</span>` : '') +
+    (p.phone ? `<p><a href="tel:${esc(p.phone)}" dir="ltr">${esc(p.phone)}</a></p>` : '') +
+    (p.address ? `<p>${ic('pin')} ${esc(p.address)}</p>` : '');
+  const rate=n=>{if(savePlaces(places.map(x=>x.id===p.id?{...x,rating:n}:x)))drawStars('detailStars',n,rate);};drawStars('detailStars',p.rating||0,rate);
+  $('hero').hidden = true;
+  $('gallery').innerHTML = '';
+  showAllVisits=false;editVisitId=null;editAttachments=[];$('visitCards').innerHTML='';$('timelineToggle').setAttribute('aria-expanded','false');$('vDate').value = today(); $('vTime').value = localTime(); resetPending(); $('visits').hidden=true; resetVoice(); $('fDate').value=today(); $('fTime').value=localTime(); $('fNote').value=''; renderPlaceFollows();
+  $('vNote').value = '';
+  renderVisits();
+  show('detailView');
+  const t = await getItem('thumb-' + id);
+  freeUrls('hero');
+  if (t && current === id && !$('detailView').hidden) { $('hero').src = url('hero', t.blob); $('hero').hidden = false; }
+  renderGallery();
+}
+async function renderGallery() {
+  const id = current;
+  let items;
+  try { items = (await placeItems(id)).filter(m => m.kind === 'media'); }
+  catch (e) { return $('gallery').textContent = T('المتصفح لا يسمح بحفظ الوسائط'); }
+  if (id !== current || $('detailView').hidden) return;
+  freeUrls('gallery');
+  $('gallery').innerHTML = items.map(m => m.blob.type.startsWith('video')
+    ? `<button data-m="${esc(m.id)}"><video muted preload="metadata" src="${url('gallery', m.blob)}#t=0.1"></video><span>▶</span></button>`
+    : `<button data-m="${esc(m.id)}"><img alt="" src="${url('gallery', m.blob)}"></button>`).join('');
+}
+document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => $(b.dataset.pick).click());
+['camPhoto', 'camVideo', 'fromGallery'].forEach(input => $(input).onchange = async e => {
+  const files = [...e.target.files], id = current;
+  e.target.value = '';
+  let saved = 0;
+  for (const f of files) {
+    try {
+      const video = f.type.startsWith('video');
+      if (video && f.size > 50 * 1024 * 1024) { alert(T('الفيديو أكبر من 50 ميجابايت، صوّر مقطعاً أقصر')); continue; }
+      await putItem({ id: newId(), placeId: id, kind: 'media', blob: video ? f : await shrink(f, 1600) });
+      saved++;
+    } catch (err) { alert(T('تعذر حفظ الملف، قد تكون المساحة غير كافية')); }
+  }
+  if (saved) toast(T('تمت الإضافة'));
+  renderGallery();
+});
+$('gallery').onclick=e=>{const b=e.target.closest('[data-m]');if(b)openMedia(b.dataset.m);};
+function closeViewer(){viewerToken++;freeUrls('viewer');freeUrls('viewerStrip');$('stage').innerHTML='';$('viewerStrip').innerHTML='';$('viewer').hidden=true;viewing=null;viewerItems=[];}
+$('vClose').onclick=closeViewer;
+$('vDel').onclick=async()=>{if(!viewing||!confirm(T('حذف هذا الملف؟')))return;try{await delItem(viewing);closeViewer();await renderGallery();if(place())await renderVisits();}catch(e){toast(T('تعذر حفظ الملف، قد تكون المساحة غير كافية'));}};
+$('dGo').onclick = () => go(place());
+$('dShare').onclick = () => share(place());
+$('dEdit').onclick = () => openForm(place());
+$('dDel').onclick = async () => {
+  const p = place();
+  if (!confirm(p.name + '\n' + T('حذف الموقع مع صوره وفيديوهاته؟'))) return;
+  if (!savePlaces(places.filter(x => x.id !== p.id))) return;
+  show('home');
+  try {
+    for (const m of await placeItems(p.id)) await delItem(m.id);
+  } catch (e) {}
+};
+
+/* نموذج الإضافة والتعديل */
+function fillSelect(selected) {
+  $('category').innerHTML = `<option value="">${T('بدون تصنيف')}</option>` +
+    cats.map(c => `<option value="${esc(c)}">${esc(catName(c))}</option>`).join('');
+  $('category').value = selected || '';
+}
+function openForm(p) {
+  editing = p ? p.id : null; formRating=p?.rating||0; const rate=n=>{formRating=n;drawStars('formStars',n,rate);};drawStars('formStars',formRating,rate);
+  $('formTitle').textContent = T(p ? 'تعديل الموقع' : 'موقع جديد');
+  ['name', 'address'].forEach(f => $(f).value = p ? p[f] || '' : ''); fillPhone(p);
+  fillSelect(p ? p.category : (filter === 'all' ? '' : filter));
+  $('coords').value = '';
+  $('thumbFile').value = '';
+  $('link').value = '';
+  document.querySelector(`[name=thumb][value=${p?.thumbType === 'photo' ? 'photo' : 'map'}]`).checked = true;
+  if (marker) { marker.remove(); marker = null; }
+  show('formView');
+  initMap();
+  if (p) setPoint(p.lat, p.lng, true);
+}
+
+document.querySelector('[value=photo]').onclick = () => $('thumbFile').click();
+$('save').onclick = async () => {
+  const name = $('name').value.trim(), c = readCoords();
+  if (!name) return toast(T('أدخل اسم الموقع'));
+  if (!c) return toast(T('حدد الموقع على الخريطة'));
+  const old = places.find(p => p.id === editing);
+  const type = document.querySelector('[name=thumb]:checked').value;
+  const file = $('thumbFile').files[0];
+  if (type === 'photo' && !file && old?.thumbType !== 'photo') return toast(T('اختر صورة للبطاقة'));
+  const normalized=normalizePhone($('phone').value,$('countryCode').value); if($('phone').value.trim()&&!normalized)return toast(T('رقم الهاتف غير صالح'));
+  const item = { ...old, id: old ? old.id : String(Date.now()), thumbType: type, name, rating:formRating, countryCode:normalized?splitPhone(normalized,$('countryCode').value).code:$('countryCode').value,
+    category: $('category').value, phone: normalized, address: $('address').value.trim(), ...c };
+  $('save').disabled = true;
+  try {
+    let blob = null;
+    try {
+      if (type === 'map') blob = await snapshot(c.lat, c.lng);
+      else if (file) blob = await shrink(file, 800);
+    } catch (e) {}
+    if (!savePlaces(old ? places.map(p => p.id === old.id ? item : p) : [item, ...places])) return;
+    let warn = '';
+    try {
+      const stale = old && (old.thumbType !== type || (type === 'map' && (old.lat !== c.lat || old.lng !== c.lng)));
+      if (blob) await putItem({ id: 'thumb-' + item.id, placeId: item.id, kind: 'thumb', blob });
+      else {
+        if (stale) await delItem('thumb-' + item.id);
+        if (type === 'photo' && file) warn = ' (' + T('تعذر حفظ الصورة') + ')';
+      }
+    } catch (e) { warn = ' (' + T('تعذر حفظ الصورة') + ')'; }
+    filter = 'all';
+    $('search').value = '';
+    show('home');
+    toast(T('تم الحفظ') + warn);
+  } finally { $('save').disabled = false; }
+};
+$('thumbFile').onchange = () => { if ($('thumbFile').files[0]) toast(T('تم اختيار الصورة')); };
+
+/* مظهر التطبيق */
+$('saveTitle').onclick = () => {
+  if (write('app_name', $('titleInput').value.trim())) { applyHeader(); toast(T('تم الحفظ')); }
+};
+$('coverBtn').onclick = () => $('coverFile').click();
+$('coverFile').onchange = async e => {
+  try {
+    await putItem({ id: 'cover', kind: 'cover', blob: await shrink(e.target.files[0], 1200) });
+    applyHeader();
+  } catch (err) { toast(T('تعذر حفظ الصورة')); }
+  e.target.value = '';
+};
+$('coverDel').onclick = async () => { await delItem('cover'); applyHeader(); };
+
+/* التصنيفات */
+function createCat(input) {
+  const name = (input || '').trim();
+  if (!name) return null;
+  if (name === 'all') { toast(T('اختر اسماً آخر')); return null; }
+  if (cats.includes(name)) { toast(T('التصنيف موجود')); return name; }
+  if (!saveCats([...cats, name])) return null;
+  saveStyles({ ...styles, [name]: { icon: 'pin', color: COLORS[(cats.length - 1) % COLORS.length] } });
+  return name;
+}
+$('quickCat').onclick = () => {
+  const name = createCat(prompt(T('اسم التصنيف الجديد')));
+  if (name) fillSelect(name);
+};
+$('addCat').onclick = () => {
+  if (createCat($('newCat').value)) { $('newCat').value = ''; renderCats(); }
+};
+let picking = null;
+function renderCats() {
+ $('userName').value=read('profile_name')||'';$('userEmail').value=read('profile_email')||'';
+  showLastBackup();
+  $('catList').innerHTML = cats.map((c, i) => `
+    <div class="row">
+      <button class="soft fit" data-i="${i}" data-act="style">${catIcon(c)}</button>
+      <span>${esc(catName(c))}</span>
+      <button class="soft fit" data-i="${i}" data-act="rename" aria-label="${T('تعديل')}">${ic('edit')}</button>
+      <button class="danger fit" data-i="${i}" data-act="del" aria-label="${T('حذف')}">${ic('trash')}</button>
+    </div>
+    ${picking === c ? `<div class="picker">
+      ${ICONS.map(n => `<button class="soft ${catStyle(c).icon === n ? 'on' : ''}" data-i="${i}" data-act="icon" data-v="${n}">${ic(n)}</button>`).join('')}
+    </div><div class="picker">
+      ${COLORS.map(x => `<button class="${catStyle(c).color === x ? 'on' : ''}" style="background:${x}" data-i="${i}" data-act="color" data-v="${x}" aria-label="${x}"></button>`).join('')}
+    </div>` : ''}`).join('');
+}
+$('catList').onclick = e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const old = cats[b.dataset.i], act = b.dataset.act;
+  if (act === 'style') { picking = picking === old ? null : old; return renderCats(); }
+  if (act === 'icon' || act === 'color') {
+    saveStyles({ ...styles, [old]: { ...catStyle(old), [act]: b.dataset.v } });
+    return renderCats();
+  }
+  let next;
+  if (act === 'del') {
+    if (!confirm(catName(old) + '\n' + T('حذف التصنيف؟ ستبقى مواقعه بدون تصنيف.'))) return;
+    next = '';
+  } else {
+    next = (prompt(T('الاسم الجديد'), catName(old)) || '').trim();
+    if (!next || next === old || next === catName(old)) return;
+    if (next === 'all' || cats.includes(next)) return toast(T('اختر اسماً آخر'));
+  }
+  const look = catStyle(old);
+  if (!savePlaces(places.map(p => p.category === old ? { ...p, category: next } : p))) return;
+  saveCats(cats.map(c => c === old ? next : c).filter(Boolean));
+  if (next) saveStyles({ ...styles, [next]: look });
+  picking = null;
+  renderCats();
+};
+
+/* النسخ الاحتياطي */
+const toDataUrl = blob => new Promise((ok, no) => {
+  const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob);
+});
+$('export').onclick = async () => {
+  try {
+    toast(T('جاري تجهيز النسخة...'));
+    const parts = [JSON.stringify({ places, cats, styles, profileName:read('profile_name'),profileEmail:read('profile_email'),appName: read('app_name'), routePlans: readPlans() }).slice(0, -1), ',"media":['];
+    let first = true;
+    for (const m of await allItems()) {
+      parts.push((first ? '' : ',') + JSON.stringify({ id: m.id, placeId: m.placeId, kind: m.kind, visitId:m.visitId, data: await toDataUrl(m.blob) }));
+      first = false;
+    }
+    parts.push(']}');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(parts, { type: 'application/json' }));
+    a.download = (read('app_name')||'Clients').replace(/[^\p{L}\p{N}_-]/gu,'-')+'-backup-'+today()+'.json';setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    a.click();
+    write('last_backup', String(Date.now()));
+    $('remind').hidden = true;
+    showLastBackup();return true;
+  } catch (e) { alert(T('تعذر إنشاء النسخة'));return false; }
+};
+$('importBtn').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  try {
+    const data = JSON.parse(await e.target.files[0].text());
+    const list = Array.isArray(data) ? data : data.places; // يقبل نسخ الإصدار السابق
+    if (!Array.isArray(list) || !list.every(p => p && p.id && typeof p.name === 'string')) throw 0;
+    if (confirm(T('سيتم استبدال المواقع الحالية. متابعة؟'))) {
+      const items = list.map(p => ({ ...p, id: String(p.id), category: String(p.category || '') }));
+      const names = [...(Array.isArray(data.cats) ? data.cats : cats), ...items.map(p => p.category)];
+      for (const m of data.media || []) {
+        if (!/^data:(image|video|audio)\//.test(m.data)) continue;
+        const [head, body] = m.data.split(',');
+        const bytes = Uint8Array.from(atob(body), ch => ch.charCodeAt(0));
+        await putItem({ id: String(m.id), placeId: String(m.placeId || ''), kind: m.kind, visitId:m.visitId,
+          blob: new Blob([bytes], { type: head.slice(5).split(';')[0] }) });
+      }
+      if (Array.isArray(data.routePlans)) write('route_plans_v2',JSON.stringify(data.routePlans));
+       if(typeof data.profileName==='string')write('profile_name',data.profileName);if(typeof data.profileEmail==='string')write('profile_email',data.profileEmail);if (data.appName) write('app_name', String(data.appName));
+      if (data.styles && typeof data.styles === 'object') saveStyles(data.styles);
+      if (savePlaces(items) && saveCats([...new Set(names.map(String).filter(n => n && n !== 'all'))])) {
+        loadData();
+        applyHeader();
+        renderCats();
+        toast(T('تم الاسترجاع'));
+      }
+    }
+  } catch (err) { toast(T('ملف غير صالح')); }
+  e.target.value = '';
+};
+
+/* تذكير النسخ الاحتياطي: بعد 7 أيام */
+const DAY = 864e5;
+function checkBackup() {
+  $('remind').hidden = !places.length || Date.now() - Number(read('last_backup') || 0) < 7 * DAY ||
+    Date.now() < Number(read('remind_after') || 0);
+}
+function showLastBackup() {
+  const last = Number(read('last_backup') || 0);
+  $('lastBackup').textContent = last ? T('آخر نسخة') + ': ' + new Date(last).toLocaleDateString(lang === 'ar' ? 'ar-SA-u-ca-gregory' : lang) : T('لم تُصدّر أي نسخة بعد');
+}
+$('remindNow').onclick = () => $('export').click();
+$('remindLater').onclick = () => { write('remind_after', String(Date.now() + DAY)); $('remind').hidden = true; };
+
+/* تبديل اللغة */
+function refreshText() {
+  applyLanguage();
+  $('lockTitle').textContent = T(read(PASS) ? 'تسجيل الدخول' : 'أنشئ كلمة مرور');
+  if ($('app').hidden) return;
+  applyHeader();
+  $('sub').textContent = T('المواقع المحفوظة') + ': ' + places.length;
+  if (!$('home').hidden) renderHome();
+  if (!$('catView').hidden) renderCats();
+  if (!$('formView').hidden) {
+    $('formTitle').textContent = T(editing ? 'تعديل الموقع' : 'موقع جديد');
+    fillSelect($('category').value);
+  }
+  if (!$('detailView').hidden) {
+    const note = $('vNote').value;
+    openDetail(current);
+    $('vNote').value = note;
+  }
+  if (!$('mapView').hidden) $('showMap').click();
+  if (!$('routeView').hidden) {clearRoute();renderRoute();}
+}
+document.querySelectorAll('.lang').forEach(s => s.onchange = () => {
+  lang = s.value;
+  try { v3Storage.setItem('app_lang', lang); } catch (e) {}
+  refreshText();
+});
+let routeIds=[],routeMap=null,routeVersion=0;
+const readPlans=()=>parse('route_plans_v2',[]);
+function clearRoute(){lastRouteGeometry=null;routeVersion++;$('routeResult').textContent='';$('routeGo').hidden=true;$('routeMap').hidden=true;if(routeMap){routeMap.remove();routeMap=null;}}
+function routePlaces(){return routeIds.map(id=>places.find(p=>p.id===id)).filter(Boolean);}
+function renderRoute(){routeIds=routePlaces().map(p=>p.id);const q=$('routeSearch').value.toLowerCase();$('routeChoices').innerHTML=places.filter(p=>[p.name,p.address,p.phone].join(' ').toLowerCase().includes(q)).map(p=>`<label class="routeStop"><input type="checkbox" data-route="${esc(p.id)}" ${routeIds.includes(p.id)?'checked':''}><span>${esc(p.name)}</span></label>`).join('');$('routeOrder').innerHTML=routePlaces().map((p,i)=>`<div class="routeStop"><b>${i+1}</b><span>${esc(p.name)}</span><button class="soft" data-move="${i}" data-dir="-1" ${i===0?'disabled':''}>↑</button><button class="soft" data-move="${i}" data-dir="1" ${i===routeIds.length-1?'disabled':''}>↓</button></div>`).join('');$('routePlans').innerHTML=readPlans().map(p=>`<div class="routeStop"><span>${esc(p.date)} · ${p.ids.length}</span><button class="soft" data-plan="${esc(p.id)}">${T('التفاصيل')}</button><button class="danger" data-removeplan="${esc(p.id)}">${ic('trash')}</button></div>`).join('');}
+$('routeNav').onclick=()=>{show('routeView');if(!$('routeDate').value)$('routeDate').value=today();renderRoute();};$('routeSearch').oninput=renderRoute;
+$('routeChoices').onchange=e=>{const id=e.target.dataset.route;if(!id)return;if(e.target.checked)routeIds.push(id);else routeIds=routeIds.filter(x=>x!==id);clearRoute();renderRoute();};
+$('routeOrder').onclick=e=>{const b=e.target.closest('[data-move]');if(!b)return;const i=+b.dataset.move,j=i+(+b.dataset.dir);if(j<0||j>=routeIds.length)return;[routeIds[i],routeIds[j]]=[routeIds[j],routeIds[i]];clearRoute();renderRoute();};
+$('routeSave').onclick=()=>{if(routeIds.length<2)return toast(T('اختر موقعين على الأقل'));if(!$('routeDate').value)return toast(T('اختر تاريخ الزيارة'));if(write('route_plans_v2',JSON.stringify([...readPlans(),{id:newId(),date:$('routeDate').value,ids:[...routeIds]}]))){renderRoute();toast(T('تم الحفظ'));}};
+$('routePlans').onclick=e=>{const b=e.target.closest('[data-plan]'),d=e.target.closest('[data-removeplan]');if(b){const p=readPlans().find(x=>x.id===b.dataset.plan);if(p){routeIds=[...p.ids];$('routeDate').value=p.date;clearRoute();renderRoute();}}if(d&&confirm(T('حذف')+'?')){write('route_plans_v2',JSON.stringify(readPlans().filter(x=>x.id!==d.dataset.removeplan)));renderRoute();}};
+$('routeCalc').onclick=async()=>{const ps=routePlaces();if(ps.length<2)return toast(T('اختر موقعين على الأقل'));clearRoute();const version=routeVersion;$('routeCalc').disabled=true;$('routeResult').textContent=T('جاري الحساب');try{const coords=ps.map(p=>Number(p.lng)+','+Number(p.lat)).join(';');const response=await fetch('https://routing.openstreetmap.de/routed-car/route/v1/driving/'+coords+'?overview=full&geometries=geojson&steps=false',{signal:AbortSignal.timeout(25000)});if(!response.ok)throw Error();const data=await response.json(),r=data.routes?.[0];if(data.code!=='Ok'||!r||r.legs.length!==ps.length-1)throw Error();if(version!==routeVersion)return;lastRouteGeometry=r.geometry.coordinates;const fmt=x=>(x.distance/1000).toFixed(1)+' '+T('كم')+' · '+Math.round(x.duration/60)+' '+T('دقيقة');$('routeResult').innerHTML=r.legs.map((l,i)=>`<div class="routeLeg">${esc(ps[i].name)} → ${esc(ps[i+1].name)}<br><b>${fmt(l)}</b></div>`).join('')+`<p><b>${T('الإجمالي')}: ${fmt(r)}</b></p><small>${T('زمن تقديري دون حركة المرور المباشرة')}</small>`;$('routeGo').hidden=false;if(window.maplibregl){try{$('routeMap').hidden=false;routeMap=new maplibregl.Map({container:'routeMap',style:'https://tiles.openfreemap.org/styles/liberty',center:[ps[0].lng,ps[0].lat],zoom:10});const m=routeMap;m.on('load',()=>{if(m!==routeMap)return;m.addSource('route',{type:'geojson',data:{type:'Feature',geometry:r.geometry,properties:{}}});m.addLayer({id:'route',type:'line',source:'route',paint:{'line-color':'#0F766E','line-width':5}});const bounds=new maplibregl.LngLatBounds();r.geometry.coordinates.forEach(c=>bounds.extend(c));ps.forEach((p,i)=>{const el=document.createElement('div');el.textContent=i+1;el.style.cssText='background:#134E4A;color:white;border-radius:50%;padding:4px 9px';new maplibregl.Marker({element:el}).setLngLat([p.lng,p.lat]).addTo(m);});m.fitBounds(bounds,{padding:35,maxZoom:15});});}catch(e){$('routeMap').hidden=true;}}}catch(e){if(version===routeVersion)$('routeResult').textContent=T('تعذر حساب مسار الطريق');}finally{$('routeCalc').disabled=false;}};
+$('routeGo').onclick=()=>{const ps=routePlaces(),c=p=>p.lat+','+p.lng;if(ps.length<2)return;const params=new URLSearchParams({api:'1',origin:c(ps[0]),destination:c(ps.at(-1)),travelmode:'driving'});if(ps.length>2)params.set('waypoints',ps.slice(1,-1).map(c).join('|'));window.open('https://www.google.com/maps/dir/?'+params,'_blank','noopener');};
+
+let pendingFiles=[],formRating=0;
+function resetPending(){pendingFiles=[];renderPending();$('cameraChoices').hidden=true;}
+function renderPending(){drawPending('pendingMedia',pendingFiles,'pending');}
+$('pendingMedia').onclick=e=>{const b=e.target.closest('[data-pending]');if(b){pendingFiles.splice(+b.dataset.pending,1);renderPending();}};
+$('visitCamera').onclick=()=>$('cameraChoices').hidden=!$('cameraChoices').hidden;
+$('takePhoto').onclick=()=>$('visitPhoto').click();$('takeVideo').onclick=()=>$('visitVideo').click();$('visitGallery').onclick=()=>$('visitFiles').click();
+for(const id of ['visitPhoto','visitVideo','visitFiles'])$(id).onchange=e=>{if(visitBusy){e.target.value='';return;}pendingFiles.push(...e.target.files);e.target.value='';renderPending();$('cameraChoices').hidden=true;};
+function starDisplay(n){n=Math.max(0,Math.min(5,Math.round(Number(n)||0)));return n?`<div class="rating" dir="ltr">${'★'.repeat(n)}${'☆'.repeat(5-n)}</div>`:'';}
+function drawStars(id,n,cb){const el=$(id);el.innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-star="${i}" aria-label="${i}/5" aria-pressed="${i===n}">${i<=n?'★':'☆'}</button>`).join('')+`<button type="button" data-star="0" aria-label="${T('إلغاء التقييم')}">×</button>`;el.onclick=e=>{const b=e.target.closest('[data-star]');if(b)cb(+b.dataset.star);};}
+$('profileSave').onclick=()=>{if(!$('userEmail').checkValidity())return $('userEmail').reportValidity();if(write('profile_name',$('userName').value.trim())&&write('profile_email',$('userEmail').value.trim())){applyHeader();toast(T('تم الحفظ'));}};
+$('avatarPick').onclick=()=>$('avatarFile').click();$('avatarFile').onchange=async e=>{try{if(e.target.files[0]){await putItem({id:'avatar',kind:'avatar',blob:await shrink(e.target.files[0],400)});applyHeader();}}catch(e){toast(T('تعذر حفظ الصورة'));}finally{$('avatarFile').value='';}};
+$('avatarRemove').onclick=async()=>{try{await delItem('avatar');applyHeader();}catch(e){toast(T('تعذر حفظ الصورة'));}};
+$('changePass').onclick=async()=>{if($('changePass').disabled)return;$('changePass').disabled=true;try{const p=$('newPass').value,saved=read(PASS);if(saved&&!(await ClientsLocalLock.verify($('oldPass').value,saved)))return toast(T('كلمة المرور غير صحيحة'));if(p.length<12)return toast(lockText('اختر كلمة مرور من 12 حرفاً على الأقل','Choose at least 12 characters','En az 12 karakter seçin'));if(p!==$('confirmPass').value)return toast(T('كلمتا المرور غير متطابقتين'));if(write(PASS,await ClientsLocalLock.create(p))){for(const id of ['oldPass','newPass','confirmPass'])$(id).value='';toast(T('تم الحفظ'));}}catch(e){toast(lockText('تعذر حفظ كلمة المرور','Could not save password','Parola kaydedilemedi'));}finally{$('changePass').disabled=false;}};
+let calendarMonth=new Date(),selectedDay=today(),lastRouteGeometry=null;
+const allFollows=()=>places.flatMap(p=>(p.followUps||[]).map(f=>({...f,p})));
+const due=f=>!f.done&&f.date+'T'+(f.time||'00:00')<=today()+'T'+localTime();
+function updateFollow(pid,fn){const ok=savePlaces(places.map(p=>p.id===pid?{...p,followUps:fn(p.followUps||[])}:p));if(ok){renderDue();if(!$('detailView').hidden)renderPlaceFollows();if(!$('followView').hidden)renderFollows();}return ok;}
+function followHTML(f){return `<div class="followEntry ${due(f)?'overdue':''}"><b>${esc(f.p.name)}</b><p dir="ltr">${esc(f.date)} ${esc(f.time||'')}</p><p>${esc(f.note)}</p><div class="row"><button class="soft" data-fact="open" data-pid="${esc(f.p.id)}" data-fid="${esc(f.id)}">${T('التفاصيل')}</button><button class="soft" data-fact="done" data-pid="${esc(f.p.id)}" data-fid="${esc(f.id)}">${T(f.done?'إعادة فتح':'إكمال')}</button></div><div class="row"><button class="soft" data-fact="edit" data-pid="${esc(f.p.id)}" data-fid="${esc(f.id)}">${T('إعادة جدولة')}</button><button class="danger fit" data-fact="delete" data-pid="${esc(f.p.id)}" data-fid="${esc(f.id)}">${ic('trash')}</button></div></div>`;}
+function renderDue(){const n=allFollows().filter(due).length;$('dueBanner').textContent=n?T('المتأخرة')+': '+n:'';}
+function renderPlaceFollows(){const p=place();if(p)$('placeFollows').innerHTML=(p.followUps||[]).map(f=>followHTML({...f,p})).join('')||T('لا توجد متابعات');}
+$('fAdd').onclick=()=>{const p=place(),date=$('fDate').value,time=$('fTime').value,note=$('fNote').value.trim();if(!date||!time||!note)return $('fNote').focus();if(updateFollow(p.id,a=>[...a,{id:newId(),date,time,note,done:false}])){$('fNote').value='';toast(T('تم الحفظ'));}};
+function renderFollows(){const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),fs=allFollows();$('monthLabel').textContent=calendarMonth.toLocaleDateString(lang==='ar'?'ar-u-nu-latn':lang,{year:'numeric',month:'long'});const dayNames=Array.from({length:7},(_,i)=>new Date(2026,10,29+i).toLocaleDateString(lang,{weekday:'short'}));$('followCalendar').innerHTML=dayNames.map(x=>`<small>${esc(x)}</small>`).join('')+'<span></span>'.repeat(first)+Array.from({length:days},(_,i)=>{const d=`${y}-${String(m+1).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`;return `<button class="soft ${fs.some(f=>f.date===d&&!f.done)?'due':''} ${selectedDay===d?'selected':''}" data-day="${d}">${i+1}</button>`;}).join('');const mode=$('followFilter').value,t=today(),end=new Date();end.setDate(end.getDate()+7);const week=new Date(end-end.getTimezoneOffset()*60000).toISOString().slice(0,10);$('followList').innerHTML=fs.filter(f=>mode==='all'||mode==='done'&&f.done||mode==='late'&&due(f)||!f.done&&(mode==='today'&&f.date===t||mode==='week'&&f.date>=t&&f.date<=week||mode==='month'&&f.date.slice(0,7)===t.slice(0,7)||mode==='day'&&f.date===selectedDay)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(followHTML).join('')||T('لا توجد متابعات');}
+$('followHome').onclick=()=>show('followView');$('followFilter').onchange=renderFollows;$('monthPrev').onclick=()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);renderFollows();};$('monthNext').onclick=()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);renderFollows();};$('followCalendar').onclick=e=>{const d=e.target.dataset.day;if(d){selectedDay=d;$('followFilter').value='day';renderFollows();}};
+for(const id of ['followList','placeFollows'])$(id).onclick=e=>{const b=e.target.closest('[data-fact]');if(!b)return;const {pid,fid,fact}=b.dataset,p=places.find(p=>p.id===pid),f=p?.followUps?.find(f=>f.id===fid);if(!f)return;if(fact==='open')return openDetail(pid);if(fact==='done')updateFollow(pid,a=>a.map(x=>x.id===fid?{...x,done:!x.done}:x));if(fact==='delete'&&confirm(T('حذف')+'?'))updateFollow(pid,a=>a.filter(x=>x.id!==fid));if(fact==='edit'){const d=prompt('YYYY-MM-DD',f.date),t=d&&prompt('HH:MM',f.time);if(d&&t&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t)&&!isNaN(Date.parse(d)))updateFollow(pid,a=>a.map(x=>x.id===fid?{...x,date:d,time:t,done:false}:x));}};
+const notified=new Set();$('enableReminders').onclick=async()=>{try{if(!('Notification'in window))throw Error();if(await Notification.requestPermission()!=='granted')throw Error();checkDueAlerts();}catch(e){toast(T('عرض التنبيهات غير متاح'));}};
+function checkDueAlerts(){if($('app').hidden)return;renderDue();if(!('Notification'in window)||Notification.permission!=='granted')return;for(const f of allFollows().filter(due)){const key=f.id+f.date+f.time;if(notified.has(key))continue;try{new Notification(f.p.name,{body:f.note});notified.add(key);}catch(e){break;}}}setInterval(checkDueAlerts,30000);
+let recorder=null,voiceStream=null,voiceToken=0,recognition=null;
+function resetVoice(){voiceToken++;if(recorder&&recorder.state!=='inactive')recorder.stop();voiceStream?.getTracks().forEach(t=>t.stop());recognition?.abort();$('voiceStatus').textContent='';$('recordVoice').disabled=false;$('stopVoice').disabled=true;if(!visitBusy)$('addVisit').disabled=false;$('noteSummary').hidden=true;}
+$('recordVoice').onclick=async()=>{const token=++voiceToken;try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error();$('recordVoice').disabled=true;const stream=await navigator.mediaDevices.getUserMedia({audio:true});if(token!==voiceToken||$('detailView').hidden){stream.getTracks().forEach(t=>t.stop());return;}voiceStream=stream;const r=new MediaRecorder(stream),chunks=[];recorder=r;r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};r.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(token!==voiceToken)return;const type=r.mimeType||chunks[0]?.type||'audio/webm';const blob=new Blob(chunks,{type});if(blob.size)pendingFiles.push(new File([blob],'voice-'+Date.now()+ (type.includes('mp4')?'.m4a':'.webm'),{type}));renderPending();$('recordVoice').disabled=false;$('stopVoice').disabled=true;$('addVisit').disabled=false;$('voiceStatus').textContent=T('تمت الإضافة');};r.start();$('stopVoice').disabled=false;$('addVisit').disabled=true;$('voiceStatus').textContent=T('جاري التسجيل');}catch(e){$('recordVoice').disabled=false;toast(T('الميكروفون غير متاح'));}};
+$('stopVoice').onclick=()=>{if(recorder?.state==='recording')recorder.stop();};
+$('dictate').onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return toast(T('الإملاء غير مدعوم'));try{recognition?.abort();const r=new R(),token=voiceToken;r.lang=({ar:'ar-SA',en:'en-US',tr:'tr-TR'})[lang];r.onresult=e=>{if(token===voiceToken&&!$('detailView').hidden)$('vNote').value+=($('vNote').value?' ':'')+e.results[0][0].transcript;};r.onend=()=>{$('voiceStatus').textContent='';};r.onerror=()=>toast(T('الإملاء غير مدعوم'));recognition=r;r.start();$('voiceStatus').textContent=T('جاري الإملاء');}catch(e){toast(T('الإملاء غير مدعوم'));}};
+$('summarizeNote').onclick=()=>{const text=$('vNote').value.trim();if(!text)return toast(T('لا توجد ملاحظات'));const parts=text.split(/[.!?؟؛\n]+/).map(x=>x.trim()).filter(Boolean);const ranked=parts.map((x,i)=>({x,i,score:(x.match(/\d+|سعر|طلب|متابعة|اتفاق|price|order|follow|offer|fiyat|sipariş|takip/gi)||[]).length})).sort((a,b)=>b.score-a.score||a.i-b.i).slice(0,4).sort((a,b)=>a.i-b.i);$('noteSummary').innerHTML='<ul>'+ranked.map(x=>'<li>'+esc(x.x)+'</li>').join('')+'</ul>';$('noteSummary').hidden=false;};
+// Map filters and clustering using a GeoJSON source.
+let mapNearPoint=null,mapBounds=null,mapRouteFilter=false,mapInitialized=false;
+function geoKm(a,b){const r=Math.PI/180,x=(b.lng-a.lng)*r,y=(b.lat-a.lat)*r;return 6371*2*Math.asin(Math.min(1,Math.sqrt(Math.sin(y/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(x/2)**2)));}
+function nearGeometry(p,coords){const k=Math.cos(p.lat*Math.PI/180)*111.195;for(let i=1;i<coords.length;i++){const a=coords[i-1],b=coords[i],ax=(a[0]-p.lng)*k,ay=(a[1]-p.lat)*111.195,bx=(b[0]-p.lng)*k,by=(b[1]-p.lat)*111.195,dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/(dx*dx+dy*dy||1)));if(Math.hypot(ax+t*dx,ay+t*dy)<=2)return true;}return false;}
+function mapMatches(){const q=$('mapSearch').value.toLowerCase(),cat=$('mapCat').value,r=+$('mapRating').value,a=$('mapAge').value;return places.filter(p=>Number.isFinite(+p.lat)&&Number.isFinite(+p.lng)&&(cat==='all'||(p.category||'')===cat)&&(+p.rating||0)>=r&&[p.name,p.phone,p.address].join(' ').toLowerCase().includes(q)&&(!mapNearPoint||geoKm(mapNearPoint,p)<=10)&&(!mapBounds||mapBounds.contains([+p.lng,+p.lat]))&&(!mapRouteFilter||lastRouteGeometry&&nearGeometry(p,lastRouteGeometry))&&(()=>{if(a==='0')return true;const last=(p.visits||[]).filter(v=>!v.type||v.type==='visit').map(v=>v.date).sort().at(-1);return a==='never'?!last:!last||Date.parse(today())-Date.parse(last)>=+a*864e5;})());}
+function mapData(fit=false){const ps=mapMatches().filter(validCoord);$('mapTitle').textContent=T('المواقع')+' ('+ps.length+'/'+places.length+')';$('mapStatus').textContent=[!ps.length?T('لا توجد مواقع لعرضها'):'',mapNearPoint?T('نطاق 10 كم بخط مستقيم'):'',mapRouteFilter?T('ضمن 2 كم من خط المسار'):'',!mapInitialized?T('جاري تحميل الخريطة'):''].filter(Boolean).join(' · ');renderMapFallback(ps,!mapInitialized);if(!allMap)return;const source=allMap.getSource('clientPoints');if(source&&mapInitialized){source.setData({type:'FeatureCollection',features:ps.map(p=>({type:'Feature',geometry:{type:'Point',coordinates:[+p.lng,+p.lat]},properties:{id:String(p.id),color:catStyle(p.category).color}}))});clearFallbackPins();}else drawFallbackPins(ps);if(fit&&ps.length){const b=new maplibregl.LngLatBounds();ps.forEach(p=>b.extend([+p.lng,+p.lat]));allMap.resize();allMap.fitBounds(b,{padding:50,maxZoom:15,duration:0});}}
+$('showMap').onclick=()=>openMainMap();
+for(const id of ['mapSearch','mapCat','mapRating','mapAge'])$(id).oninput=()=>mapData(true);
+$('mapNear').onclick=()=>{if(!navigator.geolocation)return toast(T('تعذر تحديد موقعك'));navigator.geolocation.getCurrentPosition(p=>{mapNearPoint={lat:p.coords.latitude,lng:p.coords.longitude};mapData(true);},()=>toast(T('تعذر تحديد موقعك')));};$('mapArea').onclick=()=>{if(allMap){mapBounds=allMap.getBounds();mapData();}};$('mapRouteNear').onclick=()=>{if(!lastRouteGeometry)return toast(T('احسب المسار أولاً'));mapRouteFilter=true;mapData(true);};$('mapReset').onclick=()=>{mapNearPoint=mapBounds=null;mapRouteFilter=false;$('mapSearch').value='';$('mapCat').value='all';$('mapRating').value=$('mapAge').value='0';mapData(true);};
+
+/* V2.4: phone, media, map and safe navigation */
+const tr=(ar,en,tr)=>lang==='ar'?ar:lang==='tr'?tr:en;
+const dialingEntries='SA:966 IQ:964 TR:90 AE:971 SY:963 JO:962 EG:20 LB:961 KW:965 QA:974 BH:973 OM:968 YE:967 PS:970 SD:249 LY:218 DZ:213 MA:212 TN:216 AF:93 AL:355 AD:376 AO:244 AR:54 AM:374 AU:61 AT:43 AZ:994 BD:880 BY:375 BE:32 BJ:229 BT:975 BO:591 BA:387 BW:267 BR:55 BN:673 BG:359 BF:226 BI:257 KH:855 CM:237 CA:1 CV:238 CF:236 TD:235 CL:56 CN:86 CO:57 KM:269 CG:242 CD:243 CR:506 CI:225 HR:385 CU:53 CY:357 CZ:420 DK:45 DJ:253 DO:1 EC:593 SV:503 GQ:240 ER:291 EE:372 SZ:268 ET:251 FJ:679 FI:358 FR:33 GA:241 GM:220 GE:995 DE:49 GH:233 GR:30 GT:502 GN:224 GW:245 GY:592 HT:509 HN:504 HK:852 HU:36 IS:354 IN:91 ID:62 IR:98 IE:353 IL:972 IT:39 JM:1 JP:81 KZ:7 KE:254 KI:686 KP:850 KR:82 KG:996 LA:856 LV:371 LS:266 LR:231 LI:423 LT:370 LU:352 MO:853 MG:261 MW:265 MY:60 MV:960 ML:223 MT:356 MH:692 MR:222 MU:230 MX:52 FM:691 MD:373 MC:377 MN:976 ME:382 MZ:258 MM:95 NA:264 NR:674 NP:977 NL:31 NZ:64 NI:505 NE:227 NG:234 MK:389 NO:47 PK:92 PW:680 PA:507 PG:675 PY:595 PE:51 PH:63 PL:48 PT:351 RO:40 RU:7 RW:250 KN:1 LC:1 VC:1 WS:685 SM:378 ST:239 SN:221 RS:381 SC:248 SL:232 SG:65 SK:421 SI:386 SB:677 SO:252 ZA:27 SS:211 ES:34 LK:94 SR:597 SE:46 CH:41 TW:886 TJ:992 TZ:255 TH:66 TL:670 TG:228 TO:676 TT:1 TM:993 TV:688 UG:256 UA:380 GB:44 US:1 UY:598 UZ:998 VU:678 VA:39 VE:58 VN:84 ZM:260 ZW:263 AG:1 BS:1 BB:1 BZ:501 DM:1 GD:1 GD:1 XK:383 PR:1 GU:1 AS:1 VI:1 MP:1 AX:358 FO:298 GL:299 GI:350 GG:44 JE:44 IM:44 RE:262 YT:262 GP:590 MQ:596 GF:594 NC:687 PF:689 WF:681 CK:682 NU:683 TK:690 SH:290 FK:500 AW:297 CW:599 BQ:599 SX:1 AI:1 BM:1 VG:1 KY:1 MS:1 TC:1 BL:590 MF:590 PM:508 IO:246 AC:247 TA:290'.split(' ').map(x=>x.split(':'));
+const codes=[...new Set(dialingEntries.map(x=>x[1]))].sort((a,b)=>b.length-a.length);
+function digits(s){return String(s||'').replace(/[\u0660-\u0669\u06f0-\u06f9]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)>=0x6f0?0x6f0:0x660))).trim();}
+function cleanPhone(s){return digits(s).replace(/[\s().\-\u200e\u200f\u061c]/g,'').replace(/^00/,'+');}
+function splitPhone(s,preferred='+966'){let n=cleanPhone(s),code=preferred||'+966';if(n.startsWith('+')){const found=codes.find(c=>n.slice(1).startsWith(c));if(found){code='+'+found;n=n.slice(code.length);}}else if(n.startsWith(code.slice(1))&&n.length>=code.length+8){n=n.slice(code.length-1);}return{code,number:n};}
+function normalizePhone(s,code='+966'){let n=cleanPhone(s);if(!n)return '';if(n.startsWith('+'))return /^\+[1-9]\d{7,14}$/.test(n)?n:'';if(!/^\d+$/.test(n))return '';let sp=splitPhone(n,code);n=sp.number;if(sp.code!=='+39')n=n.replace(/^0+/,'');const v=sp.code+n;return /^\+[1-9]\d{7,14}$/.test(v)?v:'';}
+function countryOptions(){const el=$('countryCode'),old=el.value||'+966';const names=new Intl.DisplayNames([lang],{type:'region'});el.innerHTML=dialingEntries.filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i).map(([iso,c])=>{let name;try{name=names.of(iso);}catch(e){name=iso;}return `<option value="+${c}">${esc(name)} +${c}</option>`;}).join('');el.value=old;if(!el.value)el.value='+966';}
+function fillPhone(p){countryOptions();$('countrySearch').value='';$('countryResults').innerHTML='';$('countrySearch').closest('details').open=false;const sp=splitPhone(p?.phone,p?.countryCode||'+966');$('countryCode').value=sp.code;$('phone').value=sp.number;updatePhonePreview();}
+function updatePhonePreview(){$('phonePreview').textContent=normalizePhone($('phone').value,$('countryCode').value);}
+$('phone').oninput=updatePhonePreview;$('countryCode').onchange=updatePhonePreview;
+$('countrySearch').oninput=()=>{const q=digits($('countrySearch').value).toLowerCase();$('countryResults').innerHTML=q?[...$('countryCode').options].filter(o=>o.text.toLowerCase().includes(q)||o.value.includes(q)).slice(0,35).map(o=>`<button type="button" class="soft" data-code="${esc(o.value)}">${esc(o.text)}</button>`).join(''):'';};$('countryResults').onclick=e=>{const b=e.target.closest('[data-code]');if(b){$('countryCode').value=b.dataset.code;updatePhonePreview();$('countrySearch').closest('details').open=false;}};
+let waNumber='';const waDialog=document.createElement('dialog');waDialog.id='waDialog';waDialog.style.cssText='border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);width:min(340px,90vw)';document.body.append(waDialog);
+function message(p){const n=normalizePhone(p.phone,p.countryCode||'+966');if(!n){toast(T('رقم الهاتف غير صالح'));return;}waNumber=n.slice(1);waDialog.innerHTML=`<b>${T('اختر تطبيق واتساب')}</b><p dir="ltr">+${waNumber}</p><button class="wa" data-wa="com.whatsapp">WhatsApp</button><button class="primary" data-wa="com.whatsapp.w4b">WhatsApp Business</button><button class="soft" data-wa="web">${tr('فتح الرابط العادي','Open standard link','Standart bağlantı')}</button><button class="soft" data-wa="cancel">${T('إلغاء')}</button>`;waDialog.showModal();}
+waDialog.onclick=e=>{const a=e.target.closest('[data-wa]')?.dataset.wa;if(!a)return;waDialog.close();if(a==='cancel')return;const fallback='https://wa.me/'+waNumber;if(a==='web'||!/Android/i.test(navigator.userAgent)){window.open(fallback,'_blank','noopener');return;}location.href='intent://send?phone='+waNumber+'#Intent;scheme=whatsapp;package='+a+';S.browser_fallback_url='+encodeURIComponent(fallback)+';end';};
+function captureEdit(){return editVisitId&&$('editVNote')?{id:editVisitId,date:$('editVDate').value,time:$('editVTime').value,type:$('editVType').value,note:$('editVNote').value}:null;}
+function restoreEdit(d){if(d&&d.id===editVisitId&&$('editVNote')){for(const [a,b] of [['Date','date'],['Time','time'],['Type','type'],['Note','note']])$('editV'+a).value=d[b];}if(editVisitId)renderEditPending();}
+function drawPending(slot,files,attr){freeUrls(slot);$(slot).innerHTML='<div class="pendingGrid">'+files.map((f,i)=>{const src=url(slot,f),preview=f.type.startsWith('image/')?`<img src="${src}" alt="">`:f.type.startsWith('video/')?`<video muted preload="metadata" src="${src}#t=0.1"></video>`:`<div style="height:65px;display:grid;place-items:center">${ic('chat')}</div>`;return `<div class="pendingTile">${preview}<small>${esc(f.name)}</small><button type="button" data-${attr}="${i}" aria-label="${T('حذف')}">×</button></div>`;}).join('')+'</div>';}
+let viewerItems=[],viewerIndex=0,viewerToken=0,zoom=1,panX=0,panY=0;
+async function openMedia(id){const token=++viewerToken,item=await getItem(id);if(!item||item.placeId!==current||token!==viewerToken)return;try{viewerItems=(await (item.kind==='visit'?visitItems(item.visitId):placeItems(item.placeId))).filter(m=>m.placeId===current&&m.kind===item.kind&&(item.kind!=='visit'||m.visitId===item.visitId));if(token!==viewerToken||!viewerItems.length)return;viewerIndex=Math.max(0,viewerItems.findIndex(m=>m.id===id));$('viewer').hidden=false;drawViewer();}catch(e){toast(T('تعذر تحميل المرفقات'));}}
+function drawViewer(){const m=viewerItems[viewerIndex];if(!m)return;viewing=m.id;zoom=1;panX=panY=0;freeUrls('viewer');freeUrls('viewerStrip');const type=m.blob.type,tag=type.startsWith('audio')?'audio controls':type.startsWith('video')?'video controls playsinline':'img alt=""';$('stage').innerHTML=`<${tag} src="${url('viewer',m.blob)}">`;$('viewerCount').textContent=(viewerIndex+1)+' / '+viewerItems.length;$('viewerPrev').disabled=viewerIndex===0;$('viewerNext').disabled=viewerIndex===viewerItems.length-1;$('viewerStrip').innerHTML=viewerItems.map((v,i)=>`<button data-vi="${i}" class="soft ${i===viewerIndex?'selected':''}">${v.blob.type.startsWith('image/')?`<img loading="lazy" src="${url('viewerStrip',v.blob)}" alt="">`:v.blob.type.startsWith('audio')?'♫':'▶'}</button>`).join('');$('viewerStrip').querySelector('.selected')?.scrollIntoView({block:'nearest',inline:'nearest'});}
+function stepViewer(n){const i=viewerIndex+n;if(i>=0&&i<viewerItems.length){viewerIndex=i;drawViewer();}}
+$('viewerPrev').onclick=()=>stepViewer(-1);$('viewerNext').onclick=()=>stepViewer(1);$('viewerStrip').onclick=e=>{const b=e.target.closest('[data-vi]');if(b){viewerIndex=+b.dataset.vi;drawViewer();}};
+function transformImage(){const img=$('stage').querySelector('img');if(img)img.style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`;}
+let touchStart=null,pinchDist=0,pinchZoom=1,wasPinch=false;
+$('stage').addEventListener('touchstart',e=>{if(e.target.closest('video,audio'))return;if(e.touches.length===2){pinchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);pinchZoom=zoom;wasPinch=true;}else if(e.touches.length===1){touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY,px:panX,py:panY};wasPinch=false;}},{passive:true});
+$('stage').addEventListener('touchmove',e=>{if(e.target.closest('video,audio'))return;if(e.touches.length===2&&pinchDist){e.preventDefault();zoom=Math.max(1,Math.min(4,pinchZoom*Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)/pinchDist));if(zoom===1)panX=panY=0;transformImage();}else if(zoom>1&&touchStart&&e.touches.length===1){e.preventDefault();panX=touchStart.px+e.touches[0].clientX-touchStart.x;panY=touchStart.py+e.touches[0].clientY-touchStart.y;transformImage();}},{passive:false});
+$('stage').addEventListener('touchend',e=>{if(e.target.closest('video,audio'))return;if(e.touches.length)return;const a=touchStart;touchStart=null;pinchDist=0;if(!a||wasPinch||zoom>1)return;const t=e.changedTouches[0],dx=t.clientX-a.x,dy=t.clientY-a.y;if(Math.abs(dy)>85&&Math.abs(dy)>Math.abs(dx)*1.3)closeViewer();else if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.3)stepViewer(dx<0?1:-1);},{passive:true});
+$('stage').ondblclick=()=>{if(!$('stage').querySelector('img'))return;zoom=zoom>1?1:2;panX=panY=0;transformImage();};
+$('viewerDownload').onclick=()=>{const m=viewerItems[viewerIndex];if(!m)return;const a=document.createElement('a'),src=URL.createObjectURL(m.blob);a.href=src;a.download='media-'+m.id+'.'+(m.blob.type.split('/')[1]||'bin').split(';')[0].replace('jpeg','jpg');a.click();setTimeout(()=>URL.revokeObjectURL(src),60000);};
+$('viewerShare').onclick=async()=>{const m=viewerItems[viewerIndex];if(!m)return;const f=new File([m.blob],'media-'+m.id+'.'+(m.blob.type.split('/')[1]||'bin').split(';')[0],{type:m.blob.type});try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else toast(tr('المشاركة غير مدعومة، استخدم حفظ الملف','Sharing unavailable; save the file','Paylaşım desteklenmiyor; dosyayı kaydedin'));}catch(e){if(e.name!=='AbortError')toast(T('تعذر حفظ الملف، قد تكون المساحة غير كافية'));}};
+let rtlStarted=false;function prepareRTL(){if(!window.maplibregl||rtlStarted)return;rtlStarted=true;try{maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js',false)?.catch?.(()=>{rtlStarted=false;});}catch(e){rtlStarted=false;}}
+prepareRTL();
+function validCoord(p){return p.lat!==null&&p.lng!==null&&String(p.lat).trim()!==''&&String(p.lng).trim()!==''&&Number.isFinite(+p.lat)&&Number.isFinite(+p.lng)&&Math.abs(+p.lat)<=90&&Math.abs(+p.lng)<=180;}
+let fallbackPins=[];function clearFallbackPins(){fallbackPins.forEach(m=>m.remove());fallbackPins=[];}
+function drawFallbackPins(ps){clearFallbackPins();if(!allMap)return;try{fallbackPins=ps.map(p=>new maplibregl.Marker({color:catStyle(p.category).color}).setLngLat([+p.lng,+p.lat]).setPopup(new maplibregl.Popup().setDOMContent(mapPopup(p))).addTo(allMap));}catch(e){console.warn(e);}}
+function mapPopup(p){const el=document.createElement('div'),b=document.createElement('b'),button=document.createElement('button');b.textContent=p.name;button.className='primary';button.textContent=T('التفاصيل');button.onclick=()=>openDetail(p.id);el.append(b,button);return el;}
+function renderMapFallback(ps,showIt){$('mapFallback').hidden=!showIt;$('mapFallback').innerHTML=showIt?ps.map(p=>`<button class="soft" data-mapplace="${esc(p.id)}">${esc(p.name)} · ${T('التفاصيل')}</button>`).join(''):'';}
+$('mapFallback').onclick=e=>{const b=e.target.closest('[data-mapplace]');if(b)openDetail(b.dataset.mapplace);};
+let mapTimer=0,mapOpened=false;
+function openMainMap(){if(show('mapView')===false)return;prepareRTL();const old=$('mapCat').value;$('mapCat').innerHTML=`<option value="all">${T('الكل')}</option>`+cats.map(c=>`<option value="${esc(c)}">${esc(catName(c))}</option>`).join('')+`<option value="">${T('بدون تصنيف')}</option>`;$('mapCat').value=mapOpened&&[...$('mapCat').options].some(x=>x.value===old)?old:'all';mapOpened=true;if(!window.maplibregl){mapData(false);$('allMap').textContent=T('تعذر تحميل الخريطة، تأكد من الإنترنت');$('mapStatus').textContent=T('تعذر تحميل طبقات الخريطة');return;}if(allMap){allMap.resize();mapData(true);return;}try{let remembered=null;try{remembered=JSON.parse(read('map_camera')||'null');}catch(e){}allMap=new maplibregl.Map({container:'allMap',style:'https://tiles.openfreemap.org/styles/liberty',center:remembered?.center||[46.6753,24.7136],zoom:remembered?.zoom??5});allMap.addControl(new maplibregl.NavigationControl(),'top-left');mapData(true);mapTimer=setTimeout(()=>{if(!mapInitialized){$('mapStatus').textContent=T('تعذر تحميل طبقات الخريطة');renderMapFallback(mapMatches().filter(validCoord),true);}},12000);allMap.on('load',()=>{try{allMap.addSource('clientPoints',{type:'geojson',data:{type:'FeatureCollection',features:[]},cluster:true,clusterRadius:45,clusterMaxZoom:14});allMap.addLayer({id:'clusters',type:'circle',source:'clientPoints',filter:['has','point_count'],paint:{'circle-color':'#0f766e','circle-radius':20}});allMap.addLayer({id:'clientDots',type:'circle',source:'clientPoints',filter:['!',['has','point_count']],paint:{'circle-color':['get','color'],'circle-radius':9,'circle-stroke-color':'#fff','circle-stroke-width':2}});allMap.addLayer({id:'clusterCount',type:'symbol',source:'clientPoints',filter:['has','point_count'],layout:{'text-field':['get','point_count_abbreviated'],'text-font':['Noto Sans Regular'],'text-size':13},paint:{'text-color':'#ffffff'}});allMap.on('click','clusters',async e=>{try{const f=e.features[0],z=await allMap.getSource('clientPoints').getClusterExpansionZoom(f.properties.cluster_id);allMap.easeTo({center:f.geometry.coordinates,zoom:z});}catch(e){console.warn(e);}});allMap.on('click','clientDots',e=>{const p=places.find(x=>String(x.id)===String(e.features[0].properties.id));if(p)new maplibregl.Popup().setLngLat([+p.lng,+p.lat]).setDOMContent(mapPopup(p)).addTo(allMap);});mapInitialized=true;clearTimeout(mapTimer);mapData(true);}catch(e){mapInitialized=false;mapData(true);$('mapStatus').textContent=T('تعذر تحميل طبقات الخريطة');}});allMap.on('error',e=>{if(!mapInitialized){$('mapStatus').textContent=T('تعذر تحميل طبقات الخريطة');renderMapFallback(mapMatches().filter(validCoord),true);}});allMap.on('moveend',()=>{const c=allMap.getCenter();write('map_camera',JSON.stringify({center:[c.lng,c.lat],zoom:allMap.getZoom()}));});}catch(e){$('mapStatus').textContent=T('تعذر عرض الخريطة');renderMapFallback(mapMatches().filter(validCoord),true);}}
+$('filterToggle').onclick=()=>{$('filterPanel').hidden=!$('filterPanel').hidden;$('filterToggle').setAttribute('aria-expanded',String(!$('filterPanel').hidden));};$('mapAll').onclick=()=>$('mapReset').click();
+// Protect dirty editor or unsaved new visits while moving between screens.
+const originalShow=show,originalOpenDetail=openDetail,originalOpenForm=openForm;let activeView='home',homeScroll=0,navBypass=false;
+function canLeave(){if(visitBusy){toast(T('جاري الحفظ'));return false;}if(activeView==='detailView'&&(editVisitId||pendingFiles.length||$('vNote').value.trim()||recorder?.state==='recording'))return confirm(T('إلغاء التعديلات غير المحفوظة؟'));return true;}
+show=function(view){if(!navBypass&&activeView!==view&&!canLeave())return false;if(activeView==='home'&&view!=='home')homeScroll=window.scrollY;if(activeView==='detailView'&&view!=='detailView'){visitRenderVersion++;editVisitId=null;editAttachments=[];resetPending();resetVoice();$('vNote').value='';freeUrls('visitCards');freeUrls('gallery');freeUrls('hero');freeUrls('editPending');}activeView=view;originalShow(view);if(view==='home')requestAnimationFrame(()=>window.scrollTo(0,homeScroll));if(view==='catView')updateStorage();return true;};
+openDetail=function(id){if(!places.some(p=>p.id===id))return;if(!canLeave())return;navBypass=true;try{return originalOpenDetail(id);}finally{navBypass=false;}};
+openForm=function(p){if(!canLeave())return;navBypass=true;try{return originalOpenForm(p);}finally{navBypass=false;}};
+window.addEventListener('beforeunload',e=>{if(visitBusy||(activeView==='detailView'&&(editVisitId||pendingFiles.length||$('vNote').value.trim()))){e.preventDefault();e.returnValue='';}});
+function backInside(){if(waDialog.open){waDialog.close();return;}if(!$('viewer').hidden){closeViewer();return;}if(activeView==='detailView'&&editVisitId){if(confirm(T('إلغاء التعديلات غير المحفوظة؟'))){editVisitId=null;editAttachments=[];renderVisits();}return;}if(activeView==='detailView'&&!$('visits').hidden){$('timelineToggle').click();return;}if(activeView==='formView'&&editing&&places.some(p=>p.id===editing)){openDetail(editing);return;}show('home');}
+document.querySelectorAll('.back').forEach(b=>b.onclick=backInside);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('viewer').hidden)closeViewer();});
+// One history sentinel: Android back first closes the in-app view, not the website.
+try{history.replaceState({clients:true},'');history.pushState({clients:true},'');window.addEventListener('popstate',()=>{if(activeView!=='home'||!$('viewer').hidden||waDialog.open){backInside();history.pushState({clients:true},'');}});}catch(e){}
+async function updateStorage(){try{const x=await navigator.storage.estimate();$('storageInfo').textContent=T('مساحة التخزين')+': '+((x.usage||0)/1048576).toFixed(1)+' MB';}catch(e){$('storageInfo').textContent='';}}
+// Safer restore: validate completely, retain rollback data, use one IndexedDB replacement transaction.
+async function replaceMedia(items){const d=await db();return new Promise((ok,no)=>{const t=d.transaction('media','readwrite'),st=t.objectStore('media');st.clear();for(const m of items)st.put(m);t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error);});}
+const backupKeys=[KEY,CATS,STYLES,'route_plans_v2','profile_name','profile_email','app_name'];
+$('file').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;let oldMedia=null,oldValues=null,mediaCommitted=false;try{const data=JSON.parse(await file.text()),list=Array.isArray(data)?data:data.places;if(!Array.isArray(list)||!list.every(p=>p&&p.id&&typeof p.name==='string'&&validCoord(p)))throw Error();const ids=new Set(list.map(p=>String(p.id)));if(ids.size!==list.length)throw Error();const items=list.map(p=>({...p,id:String(p.id),category:String(p.category||''),visits:(p.visits||[]).map(v=>({...v,id:String(v.id)}))}));const hasMedia=Array.isArray(data.media),newMedia=[];if(hasMedia){const mids=new Set();for(const m of data.media){if(!m.id||mids.has(String(m.id))||!/^data:(image|video|audio)\//.test(m.data))throw Error();mids.add(String(m.id));const pos=m.data.indexOf(','),head=m.data.slice(0,pos),body=m.data.slice(pos+1);if(pos<0||!head.includes(';base64'))throw Error();const bytes=Uint8Array.from(atob(body),c=>c.charCodeAt(0));newMedia.push({id:String(m.id),placeId:String(m.placeId||''),kind:m.kind,visitId:m.visitId==null?undefined:String(m.visitId),blob:new Blob([bytes],{type:head.slice(5).split(';')[0]})});}}for(const p of items){for(const rows of [p.visits,p.followUps||[]]){if(!Array.isArray(rows)||rows.some(v=>!v||!v.id)||new Set(rows.map(v=>String(v.id))).size!==rows.length)throw Error('Duplicate or invalid visit/follow-up IDs');}}const siteMap=new Map(items.map(p=>[p.id,p]));if(hasMedia&&newMedia.some(m=>m.blob.size===0||(m.placeId&&!siteMap.has(m.placeId))||(m.visitId&&!siteMap.get(m.placeId)?.visits.some(v=>v.id===m.visitId))))throw Error('Invalid attachment reference');const msg=T('المواقع')+': '+items.length+' · '+T('الزيارات')+': '+items.reduce((a,p)=>a+p.visits.length,0)+' · '+T('المرفقات')+': '+(hasMedia?newMedia.length:'—')+'\n'+T('سيتم استبدال المواقع الحالية. متابعة؟');if(!confirm(msg))return;if(!confirm(T('حفظ نسخة قبل الاسترجاع')+'?'))return;if(!await $('export').onclick())return;oldValues=Object.fromEntries(backupKeys.map(k=>[k,read(k)]));if(hasMedia){oldMedia=await allItems();await replaceMedia(newMedia);mediaCommitted=true;}const names=[...(Array.isArray(data.cats)?data.cats:cats),...items.map(p=>p.category)];const values={[KEY]:JSON.stringify(items),[CATS]:JSON.stringify([...new Set(names.map(String).filter(n=>n&&n!=='all'))])};if(Array.isArray(data.routePlans))values.route_plans_v2=JSON.stringify(data.routePlans);if(data.styles&&typeof data.styles==='object')values[STYLES]=JSON.stringify(data.styles);if(typeof data.profileName==='string')values.profile_name=data.profileName;if(typeof data.profileEmail==='string')values.profile_email=data.profileEmail;if(typeof data.appName==='string')values.app_name=data.appName;for(const [k,v]of Object.entries(values))v3Storage.setItem(k,v);loadData();applyHeader();renderCats();updateStorage();toast(T('تم الاسترجاع'));}catch(err){if(oldValues){try{for(const [k,v]of Object.entries(oldValues))v===null?v3Storage.removeItem(k):v3Storage.setItem(k,v);if(mediaCommitted)await replaceMedia(oldMedia);loadData();}catch(e){alert(T('تعذر الاسترجاع')+' — '+T('استرجاع نسخة'));}}toast(T('ملف غير صالح'));}};
+
+refreshText();
+
+let logged = false;
+try { logged = v3Session.getItem('logged') === '1'; } catch (e) {}
+// Require fresh local or Google unlock on every page load; no session flag bypass.
+</script>
+<dialog id="cloudBusy" style="border:0;border-radius:16px;padding:24px;max-width:90%;background:var(--card);color:var(--text)"><p id="cloudProgress" aria-live="polite">Sync…</p></dialog><script src="core.js"></script><script src="cloud.js?v=launch1" onerror="document.getElementById('loginStatus').textContent='Cloud script failed to load · Launch Candidate'"></script><script>if(!document.getElementById("googleLogin").onclick){document.getElementById("loginStatus").textContent="Cloud initialization failed · Launch Candidate";}else if(document.getElementById("loginStatus").textContent==="Launch Candidate · Loading…"){document.getElementById("loginStatus").textContent="Launch Candidate";}</script><script src="maps-calendar.js"></script><dialog id="backupPasswordDialog" style="border:0;border-radius:16px;padding:20px;width:min(420px,90%);background:var(--card);color:var(--text)"><form method="dialog"><label id="backupPasswordLabel" for="backupPassword"></label><input id="backupPassword" type="password" autocomplete="new-password" required><label id="backupRepeatLabel" for="backupRepeat"></label><input id="backupRepeat" type="password" autocomplete="new-password"><p id="backupPasswordError" role="alert"></p><button id="backupPasswordOk" type="submit" class="primary" value="ok">OK</button><button id="backupPasswordCancel" type="submit" class="soft" value="cancel" formnovalidate>Cancel</button></form></dialog><dialog id="backupBusy"><p>Backup / Restore · جاري معالجة النسخة</p></dialog><script src="secure-backup.js"></script><script src="backup-ui.js"></script></body>
+</html>

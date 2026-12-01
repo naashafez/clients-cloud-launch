@@ -1,0 +1,2 @@
+const assert=require('node:assert/strict');const {create,verify}=require('./local-lock');
+(async()=>{const p='Long local password 2026';const a=await create(p);assert(!a.includes(p));assert(await verify(p,a));assert(!(await verify('wrong password',a)));assert.notEqual(await create(p),a);await assert.rejects(create('short'));assert(!(await verify(p,JSON.stringify({...JSON.parse(a),iterations:1}))));assert(!(await verify(p,'plaintext legacy')));console.log('7 local lock checks passed');})().catch(e=>{console.error(e);process.exitCode=1});

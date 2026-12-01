@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');const {heads,valid}=require('./core');const mk=(id,parents=[],deleted=false,recordId='r')=>({schema:1,id,recordId,parents,at:'2026-11-30',name:id,note:'',media:[],deleted});let a=mk('a'),b=mk('b',['a']),c=mk('c',['a']),d=mk('d',['b','c']),e=mk('e',['d'],true);assert(valid(a));assert(!valid({...a,parents:['a']}));assert.deepEqual(heads([a,b]).map(x=>x.heads.map(y=>y.id)),[['b']]);assert.deepEqual(heads([a,b,c])[0].heads.map(x=>x.id),['b','c']);assert.equal(heads([a,b,c,d])[0].heads[0].id,'d');assert(heads([a,b,c,d,e])[0].heads[0].deleted);assert.equal(heads([a,mk('z',[],false,'r2')]).length,2);console.log('7 core assertions passed');
+const {syncDecision}=require('./core');const decision=(base,hash,empty,heads)=>syncDecision({base,hash,empty,heads});const base={id:'a',hash:'h1'};assert.equal(decision(null,'h0',true,[]),'idle');assert.equal(decision(null,'h2',false,[]),'push');assert.equal(decision(null,'h0',true,[a]),'pull');assert.equal(decision(null,'h2',false,[a]),'conflict');assert.equal(decision(base,'h1',false,[a]),'idle');assert.equal(decision(base,'h2',false,[a]),'push');assert.equal(decision(base,'h1',false,[b]),'pull');assert.equal(decision(base,'h2',false,[b]),'conflict');assert.equal(decision(base,'h1',false,[b,c]),'conflict');assert.equal(decision(base,'h2',false,[]),'missing');assert.equal(decision(base,'h1',false,[]),'missing');console.log('11 sync-decision assertions passed');
+const {mergeWorkspace}=require('./core');
+const ws=(sites,media=[])=>({version:1,values:{clients_v1:JSON.stringify(sites),route_plans_v2:null},media});
+const x={id:'x',name:'X',visits:[]},y={id:'y',name:'Y',visits:[]};
+const merge=(b,l,r)=>mergeWorkspace(ws(b),ws(l),ws(r));
+let result=merge([x,y],[{...x,name:'XX'},y],[x,{...y,name:'YY'}]);assert.equal(result.conflicts.length,0);assert.deepEqual(JSON.parse(result.payload.values.clients_v1).map(x=>x.name),['XX','YY']);
+result=merge([x],[{...x,visits:[{id:'v1',note:'a'}]}],[{...x,visits:[{id:'v2',note:'b'}]}]);assert.equal(result.conflicts.length,0);assert.equal(JSON.parse(result.payload.values.clients_v1)[0].visits.length,2);
+assert(merge([x],[{...x,name:'A'}],[{...x,name:'B'}]).conflicts.length);assert(merge([x],[],[{...x,name:'B'}]).conflicts.length);
+assert.equal(merge([], [x],[y]).conflicts.length,0);
+assert(mergeWorkspace(ws([x]),ws([]),ws([x],[{id:'m',placeId:'x'}])).conflicts.length);
+console.log('8 merge assertions passed');
