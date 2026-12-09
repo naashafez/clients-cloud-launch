@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),a=require('./visit-age.js');
+const now='2026-12-09',p=(id,...visits)=>({id,visits}),v=(date,time)=>({date,time});
+const sites=[p('evening',v(now,'19:35')),p('never'),p('morning',v(now,'09:15')),p('older',v('2026-12-08','23:59')),p('unknown',v(now)),p('noon',v(now,'12:00'))];
+const ids=reverse=>[...sites].sort((x,y)=>a.compare(x,y,now,reverse)).map(x=>x.id);
+assert.deepEqual(ids(false),['never','older','morning','noon','evening','unknown']);
+assert.deepEqual(ids(true),['evening','noon','morning','unknown','older','never']);
+assert.deepEqual(a.info(p('multi',v(now,'10:00'),v(now,'19:00'),v('2026-12-08','23:59')),now),{date:now,days:0,time:'19:00'});
+assert.equal(a.info(p('mixed',v(now),v(now,'00:00')),now).time,'00:00');
+assert.equal(a.info(p('unknown',v(now,'25:00')),now).time,null);
+assert.equal(a.info(p('unknown',v(now,'12:60')),now).time,null);
+assert.equal(a.info(p('future',v('2026-12-10','08:00'),v(now,'08:00')),now).date,now);
+assert.equal(a.info(p('old',v('2026-12-04','18:00')),now).days,5);
+assert.equal(a.info(p('old',v('2026-12-03','18:00')),now).days,6);
+assert.equal(a.compare(p('a',v(now,'10:00')),p('b',v(now,'10:00:00')),now),0);
+assert.equal(a.compare(p('a',v(now,'10:00:01')),p('b',v(now,'10:00')),now),1);
+assert.equal(a.info(p('new',v('2026-12-08','19:00'),v(now)),now).time,null);
+console.log('12 precise visit sorting assertions passed');

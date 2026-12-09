@@ -1,4 +1,4 @@
-const CACHE='clients-v3-launch-shell-323',SHELL=['./','./index.html','./cloud.js?v=323','./pro.css?v=323','./pro-core.js?v=323','./pro.js?v=323','./maps-calendar.js?v=323','./core.js?v=323','./manifest.webmanifest','./icon.svg','./secure-backup.js','./backup-ui.js','./local-lock.js','./visit-age.js?v=323','./update-center.js?v=323'];
+const CACHE='clients-v3-launch-shell-324',SHELL=['./','./index.html','./cloud.js?v=324','./pro.css?v=324','./pro-core.js?v=324','./pro.js?v=324','./maps-calendar.js?v=324','./core.js?v=324','./manifest.webmanifest','./icon.svg','./secure-backup.js','./backup-ui.js','./local-lock.js','./visit-age.js?v=324','./update-center.js?v=324'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(p=>new Request(new URL(p,self.location.href),{cache:'reload'}))))));
 self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting();});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('clients-v3-launch-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
