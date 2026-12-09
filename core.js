@@ -24,7 +24,7 @@
       if(Object.hasOwn(choices,path)&&['local','remote'].includes(choices[path]))return choices[path]==='local'?l:r;
       conflicts.push(path);details.push({path,base:display(b),local:display(l),remote:display(r)});return l;
     }
-    const decode=(v,k)=>{if(v===null&&['clients_v1','route_plans_v2'].includes(k))return [];if(v===null&&k==='places_catstyle')return {};if(v!==null&&['clients_v1','route_plans_v2','places_catstyle','places_cats'].includes(k)){const a=JSON.parse(v);if(k==='clients_v1')return a.map(p=>({...p,visits:p.visits||[],followUps:p.followUps||[]}));return a;}return v;};
+    const decode=(v,k)=>{if(v===null&&['clients_v1','route_plans_v2'].includes(k))return [];if(v===null&&k==='places_catstyle')return {};if(v!==null&&['clients_v1','route_plans_v2','places_catstyle','places_cats'].includes(k)){const a=JSON.parse(v);if(k==='clients_v1')return a.map(p=>({...p,visits:p.visits||[],followUps:p.followUps||[],schedules325:p.schedules325||[],scheduleActions325:p.scheduleActions325||[]}));return a;}return v;};
     const values=Object.create(null);for(const k of Object.keys(base.values)){const raw=[base,local,remote].map(p=>p.values[k]);if(raw[1]===raw[2]||raw[2]===raw[0]){values[k]=raw[1];continue;}if(raw[1]===raw[0]){values[k]=raw[2];continue;}const v=merge(...raw.map(x=>decode(x,k)),'values.'+k);values[k]=typeof v==='object'&&v!==null?JSON.stringify(v):v;}
     const media=[...merge(base.media,local.media,remote.media,'media')].sort((a,b)=>a.id.localeCompare(b.id));
     // Do not merge a deleted visit/site with newly added attachments.
